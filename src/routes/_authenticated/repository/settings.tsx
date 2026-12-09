@@ -45,6 +45,7 @@ function RepositorySettingsPage() {
         submissionsOpen: settings.submissionsOpen,
         submissionIntro: settings.submissionIntro,
         termsVersion: settings.termsVersion,
+        demoRecordsVisible: settings.demoRecordsVisible,
       })
       setSettings(saved)
       toast.success('Repository settings saved')

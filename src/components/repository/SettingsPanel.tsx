@@ -5,7 +5,8 @@ import type { RepositorySettings } from '#/lib/api/repository'
 
 /**
  * Repository settings form, extracted verbatim from the old single-file route
- * (ticket #80). Rendered by the /repository/settings route.
+ * (ticket #80). Rendered by the /repository/settings route. Ticket #67/#68 add
+ * the demonstration-records visibility switch.
  */
 export function SettingsPanel({
   settings,
@@ -28,6 +29,12 @@ export function SettingsPanel({
         description="When off, the public form returns a closed message. Admin authoring still works."
         checked={settings.submissionsOpen}
         onChange={(value) => onChange({ ...settings, submissionsOpen: value })}
+      />
+      <FormSwitch
+        label="Show demonstration records"
+        description="When on, entries and county profiles flagged as demonstration records are visible on the public site. Turning this off hides them everywhere without deleting anything — it is the safe way to retire demo content before public promotion."
+        checked={settings.demoRecordsVisible}
+        onChange={(value) => onChange({ ...settings, demoRecordsVisible: value })}
       />
       <FormTextarea
         label="Submission intro"

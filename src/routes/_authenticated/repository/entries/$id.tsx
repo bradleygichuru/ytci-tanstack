@@ -1,7 +1,8 @@
 /**
  * Edit-entry panel (ticket #80). Child route of /repository/entries. The old
  * page prefilled the panel from the list row and then refetched; a deep link
- * only has the id, so this route fetches the entry on mount.
+ * only has the id, so this route fetches the entry on mount. Ticket #67 adds
+ * the kind-specific metadata form and the demonstration-record flag.
  */
 import { useEffect, useState } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
@@ -10,7 +11,13 @@ import { useApi } from '#/lib/api/use-api'
 import { ConfirmDialog } from '#/components/shared/ConfirmDialog'
 import { EntryEditorPanel } from '#/components/repository/EntryEditorPanel'
 import { PanelOverlay } from '#/components/repository/PanelOverlay'
-import { entryToInput, validateEntryDraft } from '#/components/repository/constants'
+import {
+  entryToInput,
+  metadataFromEntry,
+  metadataPayload,
+  validateEntryDraft,
+  type EntryMetadataForm,
+} from '#/components/repository/constants'
 import { notifyEntriesListRefresh } from '#/components/repository/use-entries-list'
 import type { RepositoryEntryAdmin, RepositoryEntryInput } from '#/lib/api/repository'
 
@@ -26,6 +33,7 @@ function EditRepositoryEntryPage() {
   const api = useApi()
   const [entry, setEntry] = useState<RepositoryEntryAdmin | null>(null)
   const [draft, setDraft] = useState<RepositoryEntryInput | null>(null)
+  const [metadata, setMetadata] = useState<EntryMetadataForm>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
   const [acting, setActing] = useState(false)
@@ -42,6 +50,7 @@ function EditRepositoryEntryPage() {
         if (cancelled) return
         setEntry(fresh)
         setDraft(entryToInput(fresh))
+        setMetadata(metadataFromEntry(fresh))
       })
       .catch(() => {
         if (!cancelled) setLoadFailed(true)
@@ -60,10 +69,14 @@ function EditRepositoryEntryPage() {
     setSaving(true)
     try {
       const { status: _status, ...fields } = draft
-      const saved = await api.repository.entries.update(entry.id, fields)
+      const saved = await api.repository.entries.update(entry.id, {
+        ...fields,
+        metadata: metadataPayload(draft.kind, metadata),
+      })
       toast.success('Entry saved')
       setEntry(saved)
       setDraft(entryToInput(saved))
+      setMetadata(metadataFromEntry(saved))
       notifyEntriesListRefresh()
       return saved
     } catch (error) {
@@ -161,6 +174,8 @@ function EditRepositoryEntryPage() {
           selected={entry}
           saving={saving}
           acting={acting}
+          metadata={metadata}
+          onMetadataChange={setMetadata}
           onSave={() => void save()}
           onPublish={() => void saveAndPublish()}
           onApprove={() => void act('approve')}

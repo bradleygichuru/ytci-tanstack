@@ -1,4 +1,4 @@
-import { ArrowSquareOut, MagnifyingGlass, PencilSimple, Star } from '@phosphor-icons/react'
+import { ArrowSquareOut, EyeSlash, MagnifyingGlass, PencilSimple, Star } from '@phosphor-icons/react'
 import { StatusBadge } from '#/components/shared/StatusBadge'
 import { Button } from '#/components/ui/button'
 import type { RepositoryEntryAdmin } from '#/lib/api/repository'
@@ -9,15 +9,23 @@ import type { EntriesList, EntriesListMode } from '#/components/repository/use-e
  * Filters, entries table, and "load more" shared by the /repository/entries
  * and /repository/submissions routes (ticket #80). Row clicks hand off to the
  * route so the editor/review panel can open as a deep-linkable child route.
+ *
+ * Ticket #68 adds the bulk "Retire demo records" action for the entries mode:
+ * it hides every demonstration record via the settings switch and never
+ * deletes rows.
  */
 export function EntriesListView({
   mode,
   list,
   onOpen,
+  onRetireDemo,
+  retiringDemo,
 }: {
   mode: EntriesListMode
   list: EntriesList
   onOpen: (entry: RepositoryEntryAdmin) => void
+  onRetireDemo?: () => void
+  retiringDemo?: boolean
 }) {
   const { items, loading, hasMore, nextCursor, load } = list
 
@@ -67,6 +75,16 @@ export function EntriesListView({
             </option>
           ))}
         </select>
+        {mode === 'entries' && onRetireDemo ? (
+          <Button
+            variant="outline"
+            onClick={onRetireDemo}
+            disabled={retiringDemo}
+            title="Hides every demonstration record on the public site. Nothing is deleted."
+          >
+            <EyeSlash /> {retiringDemo ? 'Retiring…' : 'Retire demo records'}
+          </Button>
+        ) : null}
       </div>
 
       <div className="mt-4 overflow-hidden rounded-lg border border-border">
@@ -117,6 +135,14 @@ export function EntriesListView({
                     {entry.featured ? (
                       <span className="ml-1 inline-flex items-center gap-1 text-[10px] font-semibold text-amber-600">
                         <Star className="size-3" weight="fill" /> Featured
+                      </span>
+                    ) : null}
+                    {entry.isDemo ? (
+                      <span
+                        className="ml-1 inline-flex items-center rounded-full border border-[var(--amber)] bg-[var(--amber-bg)] px-2 py-0.5 text-[10px] font-semibold text-[var(--amber-deep)]"
+                        title="Demonstration record"
+                      >
+                        Demo
                       </span>
                     ) : null}
                   </td>

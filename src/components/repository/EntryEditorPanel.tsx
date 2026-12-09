@@ -15,12 +15,18 @@ import type {
   RepositoryEntryInput,
   RepositoryKind,
 } from '#/lib/api/repository'
-import { CATEGORIES, KINDS } from '#/components/repository/constants'
+import {
+  CATEGORIES,
+  KINDS,
+  kindHasMetadata,
+  type EntryMetadataForm,
+} from '#/components/repository/constants'
 
 /**
  * Entry editor form + action row, extracted verbatim from the old
  * single-file route (ticket #80). `selected` is null in create mode, which
- * hides the moderation/delete actions exactly as before.
+ * hides the moderation/delete actions exactly as before. Ticket #67 adds the
+ * kind-specific metadata section and the demonstration-record switch.
  */
 export function EntryEditorPanel({
   draft,
@@ -29,6 +35,8 @@ export function EntryEditorPanel({
   selected,
   saving,
   acting,
+  metadata,
+  onMetadataChange,
   onSave,
   onPublish,
   onApprove,
@@ -42,6 +50,8 @@ export function EntryEditorPanel({
   selected: RepositoryEntryAdmin | null
   saving: boolean
   acting: boolean
+  metadata: EntryMetadataForm
+  onMetadataChange: (form: EntryMetadataForm) => void
   onSave: () => void
   onPublish?: () => void
   onApprove?: () => void
@@ -50,6 +60,8 @@ export function EntryEditorPanel({
   onDelete?: () => void
 }) {
   const kind = draft.kind ?? 'experience'
+  const setMetadataField = (key: keyof EntryMetadataForm, value: string | boolean) =>
+    onMetadataChange({ ...metadata, [key]: value })
   return (
     <div className="mt-5 space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
@@ -146,11 +158,125 @@ export function EntryEditorPanel({
         />
       </div>
 
+      {kindHasMetadata(kind) ? (
+        <div className="rounded-lg border border-dashed border-border p-4">
+          <p className="text-sm font-semibold">Metadata</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {kind === 'publication'
+              ? 'Bibliographic details for this publication.'
+              : kind === 'dataset'
+                ? 'Description of the dataset’s format, coverage and rights.'
+                : 'Context for the young creator behind this story. Credit name and category carry the rest.'}
+          </p>
+          <div className="mt-3 grid gap-4 sm:grid-cols-2">
+            {kind === 'publication' ? (
+              <>
+                <FormInput
+                  label="Publisher"
+                  value={metadata.publisher ?? ''}
+                  onChange={(value) => setMetadataField('publisher', value)}
+                />
+                <FormInput
+                  label="Publication year"
+                  value={metadata.publicationYear ?? ''}
+                  onChange={(value) => setMetadataField('publicationYear', value)}
+                  placeholder="e.g. 2026"
+                />
+                <FormInput
+                  label="License"
+                  value={metadata.license ?? ''}
+                  onChange={(value) => setMetadataField('license', value)}
+                  placeholder="e.g. CC BY 4.0"
+                />
+                <FormInput
+                  label="Language"
+                  value={metadata.language ?? ''}
+                  onChange={(value) => setMetadataField('language', value)}
+                  placeholder="e.g. en"
+                />
+                <FormInput
+                  label="DOI"
+                  value={metadata.doi ?? ''}
+                  onChange={(value) => setMetadataField('doi', value)}
+                />
+                <FormSwitch
+                  label="Peer reviewed"
+                  checked={Boolean(metadata.peerReviewed)}
+                  onChange={(value) => setMetadataField('peerReviewed', value)}
+                />
+              </>
+            ) : null}
+            {kind === 'dataset' ? (
+              <>
+                <FormInput
+                  label="Dataset format"
+                  value={metadata.datasetFormat ?? ''}
+                  onChange={(value) => setMetadataField('datasetFormat', value)}
+                  placeholder="e.g. CSV"
+                />
+                <FormInput
+                  label="License"
+                  value={metadata.license ?? ''}
+                  onChange={(value) => setMetadataField('license', value)}
+                  placeholder="e.g. CC BY 4.0"
+                />
+                <FormInput
+                  label="Temporal start"
+                  value={metadata.temporalStart ?? ''}
+                  onChange={(value) => setMetadataField('temporalStart', value)}
+                  placeholder="YYYY-MM-DD"
+                />
+                <FormInput
+                  label="Temporal end"
+                  value={metadata.temporalEnd ?? ''}
+                  onChange={(value) => setMetadataField('temporalEnd', value)}
+                  placeholder="YYYY-MM-DD"
+                />
+                <FormInput
+                  label="Spatial coverage"
+                  value={metadata.spatialCoverage ?? ''}
+                  onChange={(value) => setMetadataField('spatialCoverage', value)}
+                  placeholder="e.g. Kenya, 47 counties"
+                />
+                <FormInput
+                  label="Rights holder"
+                  value={metadata.rightsHolder ?? ''}
+                  onChange={(value) => setMetadataField('rightsHolder', value)}
+                />
+                <div className="sm:col-span-2">
+                  <FormTextarea
+                    label="Usage notes"
+                    value={metadata.usageNotes ?? ''}
+                    onChange={(value) => setMetadataField('usageNotes', value)}
+                  />
+                </div>
+              </>
+            ) : null}
+            {kind === 'youth_story' ? (
+              <div className="sm:col-span-2">
+                <FormTextarea
+                  label="Contributor note"
+                  value={metadata.contributorNote ?? ''}
+                  onChange={(value) => setMetadataField('contributorNote', value)}
+                />
+              </div>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+
       <FormSwitch
         label="Featured"
         description="Show this entry in the featured strip on the landing page."
         checked={Boolean(draft.featured)}
         onChange={(value) => setDraft((current) => ({ ...current, featured: value }))}
+      />
+
+      <FormSwitch
+        label="Demonstration record"
+        description="Flag this entry as demo content. Demo records can be hidden from the public site with the demonstration-records switch in Settings; they are never deleted by that action."
+        checked={Boolean(draft.isDemo)}
+        onChange={(value) => setDraft((current) => ({ ...current, isDemo: value }))}
       />
 
       <div className="rounded-lg border border-dashed border-border p-4">

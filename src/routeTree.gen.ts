@@ -61,6 +61,7 @@ import { Route as AuthenticatedRecognitionMissionsRouteImport } from './routes/_
 import { Route as AuthenticatedRecognitionReportsRouteImport } from './routes/_authenticated/recognition/reports'
 import { Route as AuthenticatedRecognitionSeasonsRouteImport } from './routes/_authenticated/recognition/seasons'
 import { Route as AuthenticatedRepositoryIndexRouteImport } from './routes/_authenticated/repository/index'
+import { Route as AuthenticatedRepositoryCountiesRouteRouteImport } from './routes/_authenticated/repository/counties/route'
 import { Route as AuthenticatedRepositoryEntriesRouteRouteImport } from './routes/_authenticated/repository/entries/route'
 import { Route as AuthenticatedRepositorySettingsRouteImport } from './routes/_authenticated/repository/settings'
 import { Route as AuthenticatedRepositorySubmissionsRouteRouteImport } from './routes/_authenticated/repository/submissions/route'
@@ -85,6 +86,7 @@ import { Route as AuthenticatedProgrammeSpeciesSourcesRouteImport } from './rout
 import { Route as AuthenticatedProgrammeSpeciesTranslationRouteImport } from './routes/_authenticated/programme/species/translation'
 import { Route as AuthenticatedRecognitionRulesIndexRouteImport } from './routes/_authenticated/recognition/rules/index'
 import { Route as AuthenticatedRecognitionRulesRuleIdRouteImport } from './routes/_authenticated/recognition/rules/$ruleId'
+import { Route as AuthenticatedRepositoryCountiesGidRouteImport } from './routes/_authenticated/repository/counties/$gid'
 import { Route as AuthenticatedRepositoryEntriesIdRouteImport } from './routes/_authenticated/repository/entries/$id'
 import { Route as AuthenticatedRepositoryEntriesNewRouteImport } from './routes/_authenticated/repository/entries/new'
 import { Route as AuthenticatedRepositorySubmissionsIdRouteImport } from './routes/_authenticated/repository/submissions/$id'
@@ -395,6 +397,12 @@ const AuthenticatedRepositoryIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedRepositoryRouteRoute,
   } as any)
+const AuthenticatedRepositoryCountiesRouteRoute =
+  AuthenticatedRepositoryCountiesRouteRouteImport.update({
+    id: '/counties',
+    path: '/counties',
+    getParentRoute: () => AuthenticatedRepositoryRouteRoute,
+  } as any)
 const AuthenticatedRepositoryEntriesRouteRoute =
   AuthenticatedRepositoryEntriesRouteRouteImport.update({
     id: '/entries',
@@ -538,6 +546,12 @@ const AuthenticatedRecognitionRulesRuleIdRoute =
     path: '/rules/$ruleId',
     getParentRoute: () => AuthenticatedRecognitionRouteRoute,
   } as any)
+const AuthenticatedRepositoryCountiesGidRoute =
+  AuthenticatedRepositoryCountiesGidRouteImport.update({
+    id: '/$gid',
+    path: '/$gid',
+    getParentRoute: () => AuthenticatedRepositoryCountiesRouteRoute,
+  } as any)
 const AuthenticatedRepositoryEntriesIdRoute =
   AuthenticatedRepositoryEntriesIdRouteImport.update({
     id: '/$id',
@@ -642,6 +656,7 @@ export interface FileRoutesByFullPath {
   '/users': typeof AuthenticatedUsersRoute
   '/programme/events': typeof AuthenticatedProgrammeEventsRouteRouteWithChildren
   '/programme/species': typeof AuthenticatedProgrammeSpeciesRouteRouteWithChildren
+  '/repository/counties': typeof AuthenticatedRepositoryCountiesRouteRouteWithChildren
   '/repository/entries': typeof AuthenticatedRepositoryEntriesRouteRouteWithChildren
   '/repository/submissions': typeof AuthenticatedRepositorySubmissionsRouteRouteWithChildren
   '/analytics/adoption': typeof AuthenticatedAnalyticsAdoptionRoute
@@ -689,6 +704,7 @@ export interface FileRoutesByFullPath {
   '/programme/species/sources': typeof AuthenticatedProgrammeSpeciesSourcesRoute
   '/programme/species/translation': typeof AuthenticatedProgrammeSpeciesTranslationRoute
   '/recognition/rules/$ruleId': typeof AuthenticatedRecognitionRulesRuleIdRoute
+  '/repository/counties/$gid': typeof AuthenticatedRepositoryCountiesGidRoute
   '/repository/entries/$id': typeof AuthenticatedRepositoryEntriesIdRoute
   '/repository/entries/new': typeof AuthenticatedRepositoryEntriesNewRoute
   '/repository/submissions/$id': typeof AuthenticatedRepositorySubmissionsIdRoute
@@ -726,6 +742,7 @@ export interface FileRoutesByTo {
   '/media': typeof AuthenticatedMediaRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/users': typeof AuthenticatedUsersRoute
+  '/repository/counties': typeof AuthenticatedRepositoryCountiesRouteRouteWithChildren
   '/repository/entries': typeof AuthenticatedRepositoryEntriesRouteRouteWithChildren
   '/repository/submissions': typeof AuthenticatedRepositorySubmissionsRouteRouteWithChildren
   '/analytics/adoption': typeof AuthenticatedAnalyticsAdoptionRoute
@@ -773,6 +790,7 @@ export interface FileRoutesByTo {
   '/programme/species/sources': typeof AuthenticatedProgrammeSpeciesSourcesRoute
   '/programme/species/translation': typeof AuthenticatedProgrammeSpeciesTranslationRoute
   '/recognition/rules/$ruleId': typeof AuthenticatedRecognitionRulesRuleIdRoute
+  '/repository/counties/$gid': typeof AuthenticatedRepositoryCountiesGidRoute
   '/repository/entries/$id': typeof AuthenticatedRepositoryEntriesIdRoute
   '/repository/entries/new': typeof AuthenticatedRepositoryEntriesNewRoute
   '/repository/submissions/$id': typeof AuthenticatedRepositorySubmissionsIdRoute
@@ -818,6 +836,7 @@ export interface FileRoutesById {
   '/_authenticated/users': typeof AuthenticatedUsersRoute
   '/_authenticated/programme/events': typeof AuthenticatedProgrammeEventsRouteRouteWithChildren
   '/_authenticated/programme/species': typeof AuthenticatedProgrammeSpeciesRouteRouteWithChildren
+  '/_authenticated/repository/counties': typeof AuthenticatedRepositoryCountiesRouteRouteWithChildren
   '/_authenticated/repository/entries': typeof AuthenticatedRepositoryEntriesRouteRouteWithChildren
   '/_authenticated/repository/submissions': typeof AuthenticatedRepositorySubmissionsRouteRouteWithChildren
   '/_authenticated/analytics/adoption': typeof AuthenticatedAnalyticsAdoptionRoute
@@ -865,6 +884,7 @@ export interface FileRoutesById {
   '/_authenticated/programme/species/sources': typeof AuthenticatedProgrammeSpeciesSourcesRoute
   '/_authenticated/programme/species/translation': typeof AuthenticatedProgrammeSpeciesTranslationRoute
   '/_authenticated/recognition/rules/$ruleId': typeof AuthenticatedRecognitionRulesRuleIdRoute
+  '/_authenticated/repository/counties/$gid': typeof AuthenticatedRepositoryCountiesGidRoute
   '/_authenticated/repository/entries/$id': typeof AuthenticatedRepositoryEntriesIdRoute
   '/_authenticated/repository/entries/new': typeof AuthenticatedRepositoryEntriesNewRoute
   '/_authenticated/repository/submissions/$id': typeof AuthenticatedRepositorySubmissionsIdRoute
@@ -910,6 +930,7 @@ export interface FileRouteTypes {
     | '/users'
     | '/programme/events'
     | '/programme/species'
+    | '/repository/counties'
     | '/repository/entries'
     | '/repository/submissions'
     | '/analytics/adoption'
@@ -957,6 +978,7 @@ export interface FileRouteTypes {
     | '/programme/species/sources'
     | '/programme/species/translation'
     | '/recognition/rules/$ruleId'
+    | '/repository/counties/$gid'
     | '/repository/entries/$id'
     | '/repository/entries/new'
     | '/repository/submissions/$id'
@@ -994,6 +1016,7 @@ export interface FileRouteTypes {
     | '/media'
     | '/settings'
     | '/users'
+    | '/repository/counties'
     | '/repository/entries'
     | '/repository/submissions'
     | '/analytics/adoption'
@@ -1041,6 +1064,7 @@ export interface FileRouteTypes {
     | '/programme/species/sources'
     | '/programme/species/translation'
     | '/recognition/rules/$ruleId'
+    | '/repository/counties/$gid'
     | '/repository/entries/$id'
     | '/repository/entries/new'
     | '/repository/submissions/$id'
@@ -1085,6 +1109,7 @@ export interface FileRouteTypes {
     | '/_authenticated/users'
     | '/_authenticated/programme/events'
     | '/_authenticated/programme/species'
+    | '/_authenticated/repository/counties'
     | '/_authenticated/repository/entries'
     | '/_authenticated/repository/submissions'
     | '/_authenticated/analytics/adoption'
@@ -1132,6 +1157,7 @@ export interface FileRouteTypes {
     | '/_authenticated/programme/species/sources'
     | '/_authenticated/programme/species/translation'
     | '/_authenticated/recognition/rules/$ruleId'
+    | '/_authenticated/repository/counties/$gid'
     | '/_authenticated/repository/entries/$id'
     | '/_authenticated/repository/entries/new'
     | '/_authenticated/repository/submissions/$id'
@@ -1527,6 +1553,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRepositoryIndexRouteImport
       parentRoute: typeof AuthenticatedRepositoryRouteRoute
     }
+    '/_authenticated/repository/counties': {
+      id: '/_authenticated/repository/counties'
+      path: '/counties'
+      fullPath: '/repository/counties'
+      preLoaderRoute: typeof AuthenticatedRepositoryCountiesRouteRouteImport
+      parentRoute: typeof AuthenticatedRepositoryRouteRoute
+    }
     '/_authenticated/repository/entries': {
       id: '/_authenticated/repository/entries'
       path: '/entries'
@@ -1694,6 +1727,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/recognition/rules/$ruleId'
       preLoaderRoute: typeof AuthenticatedRecognitionRulesRuleIdRouteImport
       parentRoute: typeof AuthenticatedRecognitionRouteRoute
+    }
+    '/_authenticated/repository/counties/$gid': {
+      id: '/_authenticated/repository/counties/$gid'
+      path: '/$gid'
+      fullPath: '/repository/counties/$gid'
+      preLoaderRoute: typeof AuthenticatedRepositoryCountiesGidRouteImport
+      parentRoute: typeof AuthenticatedRepositoryCountiesRouteRoute
     }
     '/_authenticated/repository/entries/$id': {
       id: '/_authenticated/repository/entries/$id'
@@ -1864,6 +1904,21 @@ const AuthenticatedRecognitionRouteRouteWithChildren =
     AuthenticatedRecognitionRouteRouteChildren,
   )
 
+interface AuthenticatedRepositoryCountiesRouteRouteChildren {
+  AuthenticatedRepositoryCountiesGidRoute: typeof AuthenticatedRepositoryCountiesGidRoute
+}
+
+const AuthenticatedRepositoryCountiesRouteRouteChildren: AuthenticatedRepositoryCountiesRouteRouteChildren =
+  {
+    AuthenticatedRepositoryCountiesGidRoute:
+      AuthenticatedRepositoryCountiesGidRoute,
+  }
+
+const AuthenticatedRepositoryCountiesRouteRouteWithChildren =
+  AuthenticatedRepositoryCountiesRouteRoute._addFileChildren(
+    AuthenticatedRepositoryCountiesRouteRouteChildren,
+  )
+
 interface AuthenticatedRepositoryEntriesRouteRouteChildren {
   AuthenticatedRepositoryEntriesIdRoute: typeof AuthenticatedRepositoryEntriesIdRoute
   AuthenticatedRepositoryEntriesNewRoute: typeof AuthenticatedRepositoryEntriesNewRoute
@@ -1898,6 +1953,7 @@ const AuthenticatedRepositorySubmissionsRouteRouteWithChildren =
   )
 
 interface AuthenticatedRepositoryRouteRouteChildren {
+  AuthenticatedRepositoryCountiesRouteRoute: typeof AuthenticatedRepositoryCountiesRouteRouteWithChildren
   AuthenticatedRepositoryEntriesRouteRoute: typeof AuthenticatedRepositoryEntriesRouteRouteWithChildren
   AuthenticatedRepositorySubmissionsRouteRoute: typeof AuthenticatedRepositorySubmissionsRouteRouteWithChildren
   AuthenticatedRepositorySettingsRoute: typeof AuthenticatedRepositorySettingsRoute
@@ -1906,6 +1962,8 @@ interface AuthenticatedRepositoryRouteRouteChildren {
 
 const AuthenticatedRepositoryRouteRouteChildren: AuthenticatedRepositoryRouteRouteChildren =
   {
+    AuthenticatedRepositoryCountiesRouteRoute:
+      AuthenticatedRepositoryCountiesRouteRouteWithChildren,
     AuthenticatedRepositoryEntriesRouteRoute:
       AuthenticatedRepositoryEntriesRouteRouteWithChildren,
     AuthenticatedRepositorySubmissionsRouteRoute:

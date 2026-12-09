@@ -4,13 +4,13 @@ import { Archive, CheckCircle, Eye, Star } from '@phosphor-icons/react'
 import { cn } from '#/lib/utils'
 
 /**
- * Page chrome shared by the repository Entries, Submissions, and Settings
- * routes (ticket #80): header, stat cards, and the tab navigation. The tabs
- * are real links now so every surface is deep-linkable; the visual design is
- * unchanged from the old button tabs.
+ * Page chrome shared by the repository Entries, Counties, Submissions, and
+ * Settings routes (ticket #80, counties tab in ticket #67): header, stat
+ * cards, and the tab navigation. The tabs are real links so every surface is
+ * deep-linkable; the visual design is unchanged from the old button tabs.
  */
 
-export type RepositoryTab = 'entries' | 'submissions' | 'settings'
+export type RepositoryTab = 'entries' | 'counties' | 'submissions' | 'settings'
 
 export interface RepositoryStats {
   total: number
@@ -19,8 +19,16 @@ export interface RepositoryStats {
   featured: number
 }
 
+const DEFAULT_STAT_LABELS = {
+  total: 'Entries in view',
+  pending: 'Awaiting review',
+  published: 'Published',
+  featured: 'Featured',
+}
+
 const TABS: Array<{ key: RepositoryTab; label: string; to: string }> = [
   { key: 'entries', label: 'Entries', to: '/repository/entries' },
+  { key: 'counties', label: 'Counties', to: '/repository/counties' },
   { key: 'submissions', label: 'Submissions', to: '/repository/submissions' },
   { key: 'settings', label: 'Settings', to: '/repository/settings' },
 ]
@@ -28,14 +36,17 @@ const TABS: Array<{ key: RepositoryTab; label: string; to: string }> = [
 export function RepositoryShell({
   activeTab,
   stats,
+  statLabels,
   actions,
   children,
 }: {
   activeTab: RepositoryTab
   stats: RepositoryStats
+  statLabels?: Partial<typeof DEFAULT_STAT_LABELS>
   actions?: ReactNode
   children: ReactNode
 }) {
+  const labels = { ...DEFAULT_STAT_LABELS, ...statLabels }
   return (
     <div className="mx-auto w-full max-w-[1400px] p-6">
       <div className="flex flex-col gap-4 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
@@ -53,10 +64,10 @@ export function RepositoryShell({
       </div>
 
       <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Entries in view" value={stats.total} icon={Archive} />
-        <Stat label="Awaiting review" value={stats.pending} icon={Eye} />
-        <Stat label="Published" value={stats.published} icon={CheckCircle} />
-        <Stat label="Featured" value={stats.featured} icon={Star} />
+        <Stat label={labels.total} value={stats.total} icon={Archive} />
+        <Stat label={labels.pending} value={stats.pending} icon={Eye} />
+        <Stat label={labels.published} value={stats.published} icon={CheckCircle} />
+        <Stat label={labels.featured} value={stats.featured} icon={Star} />
       </div>
 
       <div className="mt-6 flex flex-wrap items-center gap-1 border-b border-border">

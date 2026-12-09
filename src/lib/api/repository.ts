@@ -6,6 +6,9 @@ export type RepositoryKind =
   | 'innovation'
   | 'conservation_resource'
   | 'experience'
+  | 'publication'
+  | 'dataset'
+  | 'youth_story'
 
 export type RepositoryStatus =
   | 'draft'
@@ -23,6 +26,37 @@ export interface RepositoryMedia {
   credit?: string | null
   sortOrder?: number
   expiresAt?: string
+}
+
+/**
+ * Type-specific metadata returned on the admin DTO. The Go handler serialises
+ * the metadata record without JSON tags, so the wire keys are PascalCase;
+ * anything the API does not promote to a typed column (doi, contributorNote,
+ * temporal range) also lives in `Extra`, a base64-encoded JSON object using
+ * the camelCase keys we sent. An index signature keeps unknown future keys
+ * type-safe to pass through.
+ */
+export interface RepositoryEntryMetadata {
+  DOI?: string | null
+  Publisher?: string | null
+  Journal?: string | null
+  ISSN?: string | null
+  ISBN?: string | null
+  Volume?: string | null
+  Issue?: string | null
+  Pages?: string | null
+  PublicationYear?: number | null
+  PeerReviewed?: boolean | null
+  License?: string | null
+  Language?: string | null
+  DatasetFormat?: string | null
+  TemporalStart?: string | null
+  TemporalEnd?: string | null
+  SpatialCoverage?: string | null
+  RightsHolder?: string | null
+  UsageNotes?: string | null
+  Extra?: string | null
+  [key: string]: unknown
 }
 
 export interface RepositoryEntryAdmin {
@@ -59,6 +93,8 @@ export interface RepositoryEntryAdmin {
   status: RepositoryStatus
   source: 'admin' | 'public'
   featured: boolean
+  isDemo: boolean
+  metadata?: RepositoryEntryMetadata | null
   moderationNote?: string | null
   referenceCode?: string | null
   consentAt?: string | null
@@ -81,7 +117,54 @@ export interface RepositorySettings {
   submissionsOpen: boolean
   submissionIntro: string | null
   termsVersion: string
+  demoRecordsVisible: boolean
   updatedAt: string
+}
+
+export type RepositoryCountyStatus = 'draft' | 'published' | 'archived'
+
+/** Row shape returned by GET /v1/admin/repository/counties (one per Kenyan county). */
+export interface RepositoryCountySummary {
+  gid: number
+  slug: string
+  name: string
+  status: string
+  isDemo: boolean
+  entryCount: number
+  hasProfile: boolean
+}
+
+/** Full profile shape returned by the single-county admin endpoints. */
+export interface RepositoryCountyProfile {
+  gid: number
+  slug: string
+  name: string
+  summary: string
+  bodyMd: string
+  heroMediaId: string | null
+  highlights: string[]
+  tourismNotes: string | null
+  conservationNotes: string | null
+  featured: boolean
+  status: string
+  publishedAt: string | null
+  isDemo: boolean
+  createdAt: string
+  updatedAt: string
+  entryCount: number
+}
+
+export interface RepositoryCountyInput {
+  slug?: string
+  summary?: string
+  bodyMd?: string
+  heroMediaId?: string | null
+  highlights?: string[]
+  tourismNotes?: string | null
+  conservationNotes?: string | null
+  featured?: boolean
+  status?: RepositoryCountyStatus
+  isDemo?: boolean
 }
 
 export interface RepositoryListParams {
@@ -114,6 +197,13 @@ export interface RepositoryEntryInput {
   externalUrl?: string | null
   embedUrl?: string | null
   featured?: boolean
+  isDemo?: boolean
+  /**
+   * Kind-specific metadata map. camelCase keys; the Go admin promotes the
+   * known keys to typed columns and stores the whole object in `extra`.
+   * Send `null` for kinds without extra metadata.
+   */
+  metadata?: Record<string, unknown> | null
   status?: 'draft' | 'published'
 }
 
@@ -172,11 +262,35 @@ export function repositoryApi(config: ApiConfig) {
     },
     settings: {
       get: () => apiRequest<RepositorySettings>(config, '/v1/admin/repository/settings'),
-      update: (patch: Partial<Pick<RepositorySettings, 'submissionsOpen' | 'submissionIntro' | 'termsVersion'>>) =>
+      update: (
+        patch: Partial<
+          Pick<
+            RepositorySettings,
+            'submissionsOpen' | 'submissionIntro' | 'termsVersion' | 'demoRecordsVisible'
+          >
+        >,
+      ) =>
         apiRequest<RepositorySettings>(config, '/v1/admin/repository/settings', {
           method: 'PATCH',
           body: patch,
         }),
+    },
+    counties: {
+      list: () => apiRequest<RepositoryCountySummary[]>(config, '/v1/admin/repository/counties'),
+      get: (gid: number) =>
+        apiRequest<RepositoryCountyProfile>(config, `/v1/admin/repository/counties/${gid}`),
+      create: (body: RepositoryCountyInput) =>
+        apiRequest<RepositoryCountyProfile>(config, '/v1/admin/repository/counties', {
+          method: 'POST',
+          body,
+        }),
+      update: (gid: number, patch: RepositoryCountyInput) =>
+        apiRequest<RepositoryCountyProfile>(config, `/v1/admin/repository/counties/${gid}`, {
+          method: 'PATCH',
+          body: patch,
+        }),
+      remove: (gid: number) =>
+        apiRequest<void>(config, `/v1/admin/repository/counties/${gid}`, { method: 'DELETE' }),
     },
   }
 }

@@ -1,6 +1,7 @@
 /**
  * Create-entry panel (ticket #80). Child route of /repository/entries, so it
- * opens as the same side-panel overlay over the mounted list.
+ * opens as the same side-panel overlay over the mounted list. Ticket #67 adds
+ * the kind-specific metadata form and the demonstration-record flag.
  */
 import { useState } from 'react'
 import { createFileRoute, useNavigate } from '@tanstack/react-router'
@@ -8,7 +9,12 @@ import { toast } from 'sonner'
 import { useApi } from '#/lib/api/use-api'
 import { EntryEditorPanel } from '#/components/repository/EntryEditorPanel'
 import { PanelOverlay } from '#/components/repository/PanelOverlay'
-import { emptyDraft, validateEntryDraft } from '#/components/repository/constants'
+import {
+  emptyDraft,
+  metadataPayload,
+  validateEntryDraft,
+  type EntryMetadataForm,
+} from '#/components/repository/constants'
 import { notifyEntriesListRefresh } from '#/components/repository/use-entries-list'
 import type { RepositoryEntryAdmin, RepositoryEntryInput } from '#/lib/api/repository'
 
@@ -20,6 +26,7 @@ function NewRepositoryEntryPage() {
   const navigate = useNavigate()
   const api = useApi()
   const [draft, setDraft] = useState<RepositoryEntryInput>(emptyDraft())
+  const [metadata, setMetadata] = useState<EntryMetadataForm>({})
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [saving, setSaving] = useState(false)
 
@@ -33,7 +40,11 @@ function NewRepositoryEntryPage() {
     setSaving(true)
     try {
       const { status: _status, ...fields } = draft
-      const saved = await api.repository.entries.create({ ...fields, status: 'draft' })
+      const saved = await api.repository.entries.create({
+        ...fields,
+        status: 'draft',
+        metadata: metadataPayload(draft.kind, metadata),
+      })
       toast.success('Entry created')
       notifyEntriesListRefresh()
       // Mirror the old behaviour: the panel stays open, now editing the new entry.
@@ -56,6 +67,8 @@ function NewRepositoryEntryPage() {
         selected={null}
         saving={saving}
         acting={false}
+        metadata={metadata}
+        onMetadataChange={setMetadata}
         onSave={() => void save()}
       />
     </PanelOverlay>
