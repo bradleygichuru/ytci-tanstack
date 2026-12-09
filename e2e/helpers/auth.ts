@@ -21,5 +21,11 @@ export async function loginAsAdmin(page: Page) {
 }
 
 export async function waitForData(page: Page) {
-  await expect(page.locator('[data-slot="skeleton"]')).not.toBeVisible({ timeout: 15000 })
+  // Data-loading skeletons are removed from the DOM once the query resolves
+  // (pages render `loading ? <XSkeleton/> : ...`). Use toHaveCount(0): it is
+  // strict-mode-safe and auto-retries until the skeletons clear. The previous
+  // `.not.toBeVisible()` threw a strict-mode violation whenever a page rendered
+  // more than one skeleton bar (the Users skeleton renders ~35), so every test
+  // that waited on data failed even though the data loaded fine.
+  await expect(page.locator('[data-slot="skeleton"]')).toHaveCount(0, { timeout: 20000 })
 }
