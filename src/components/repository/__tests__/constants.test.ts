@@ -34,7 +34,7 @@ function makeEntry(overrides: Partial<RepositoryEntryAdmin> = {}): RepositoryEnt
 }
 
 describe('repository kind + category taxonomy (ticket #67)', () => {
-  it('exposes all seven kinds', () => {
+  it('exposes all eight kinds', () => {
     expect(KINDS.map((kind) => kind.value)).toEqual([
       'competition_entry',
       'innovation',
@@ -43,6 +43,7 @@ describe('repository kind + category taxonomy (ticket #67)', () => {
       'publication',
       'dataset',
       'youth_story',
+      'statistics',
     ])
   })
 
@@ -82,10 +83,22 @@ describe('repository kind + category taxonomy (ticket #67)', () => {
     ])
   })
 
-  it('flags only the three metadata kinds', () => {
+  it('adds the statistics categories', () => {
+    expect(CATEGORIES.statistics).toEqual([
+      'Tourism statistics',
+      'Conservation statistics',
+      'Programme statistics',
+      'County statistics',
+      'Youth statistics',
+      'Other',
+    ])
+  })
+
+  it('flags only the four metadata kinds', () => {
     expect(kindHasMetadata('publication')).toBe(true)
     expect(kindHasMetadata('dataset')).toBe(true)
     expect(kindHasMetadata('youth_story')).toBe(true)
+    expect(kindHasMetadata('statistics')).toBe(true)
     expect(kindHasMetadata('experience')).toBe(false)
     expect(kindHasMetadata('competition_entry')).toBe(false)
     expect(kindHasMetadata(null)).toBe(false)
@@ -144,6 +157,25 @@ describe('metadataPayload', () => {
       rightsHolder: 'YTCI',
       usageNotes: 'Aggregated only',
       license: 'CC BY 4.0',
+    })
+  })
+
+  it('builds the statistics metadata map reusing dataset-style fields', () => {
+    expect(
+      metadataPayload('statistics', {
+        datasetFormat: 'CSV',
+        temporalStart: '2026-01-01',
+        spatialCoverage: 'Kenya',
+        rightsHolder: 'YTCI',
+        usageNotes: 'Aggregated',
+        publisher: 'ignored-for-statistics',
+      }),
+    ).toEqual({
+      datasetFormat: 'CSV',
+      temporalStart: '2026-01-01',
+      spatialCoverage: 'Kenya',
+      rightsHolder: 'YTCI',
+      usageNotes: 'Aggregated',
     })
   })
 

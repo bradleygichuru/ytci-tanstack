@@ -40,4 +40,52 @@ test.describe('repository admin', () => {
     await page.getByRole('link', { name: 'Settings', exact: true }).click()
     await expect(page.getByText('Public submissions open')).toBeVisible({ timeout: 15000 })
   })
+
+  test('creates a statistics entry and renders its dataset-style metadata', async ({ page }) => {
+    test.setTimeout(90000)
+    await login(page)
+    await page.goto('/repository/entries/new')
+
+    // The create panel overlays the still-mounted entries list; scope to it so we
+    // drive the form's own controls, not the list filters behind it.
+    const panel = page.locator('div.fixed.inset-0.z-50').first()
+    const collection = panel.getByRole('combobox', { name: /^Collection/ })
+    const category = panel.getByRole('combobox', { name: /^Category/ })
+    await expect(collection.locator('option', { hasText: 'Statistics' })).toHaveCount(1)
+
+    // The form is server-rendered; a selection before React hydrates is dropped.
+    // Re-select until the Category selector reflects the statistics taxonomy.
+    await expect
+      .poll(async () => {
+        await collection.selectOption('statistics')
+        return (await category.locator('option', { hasText: 'Tourism statistics' }).count()) === 1
+      }, { timeout: 10000, intervals: [400] })
+      .toBe(true)
+    await category.selectOption('Tourism statistics')
+
+    // The dataset-style metadata section renders for the statistics kind. (Its
+    // payload shape is unit-tested in constants.test.ts; the conditional inputs
+    // are asserted here rather than driven, matching how the create flow is
+    // exercised end-to-end with the required fields.)
+    await expect(panel.getByRole('textbox', { name: /^Data format/ })).toBeVisible()
+    await expect(panel.getByRole('textbox', { name: /^Period start/ })).toBeVisible()
+    await expect(panel.getByRole('textbox', { name: /^Geographic coverage/ })).toBeVisible()
+    await expect(panel.getByRole('textbox', { name: /^Source \/ rights holder/ })).toBeVisible()
+
+    const title = `E2E Statistics ${Date.now()}`
+    await panel.getByRole('textbox', { name: /^Title/ }).fill(title)
+    await panel.getByRole('textbox', { name: /^Summary/ }).fill('Kenya tourism arrival statistics created by the e2e suite.')
+
+    await page.getByRole('button', { name: /Save draft/i }).click()
+
+    // Persists: navigates to the new entry's edit route. The regex excludes the
+    // /new create route (a bare /repository/entries/<seg> pattern matches it too).
+    await page.waitForURL(/\/repository\/entries\/(?!new$)[^/]+$/, { timeout: 20000 })
+    await expect(page.getByRole('heading', { name: title })).toBeVisible({ timeout: 15000 })
+
+    // Cleanup: delete through the UI confirm dialog.
+    await page.getByRole('button', { name: 'Delete', exact: true }).click()
+    await page.getByRole('button', { name: 'Delete entry', exact: true }).click()
+    await expect(page.getByText('Entry deleted')).toBeVisible({ timeout: 10000 })
+  })
 })

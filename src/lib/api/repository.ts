@@ -9,6 +9,7 @@ export type RepositoryKind =
   | 'publication'
   | 'dataset'
   | 'youth_story'
+  | 'statistics'
 
 export type RepositoryStatus =
   | 'draft'

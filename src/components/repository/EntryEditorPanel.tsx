@@ -166,7 +166,9 @@ export function EntryEditorPanel({
               ? 'Bibliographic details for this publication.'
               : kind === 'dataset'
                 ? 'Description of the dataset’s format, coverage and rights.'
-                : 'Context for the young creator behind this story. Credit name and category carry the rest.'}
+                : kind === 'statistics'
+                  ? 'Format, coverage and rights for this statistical resource.'
+                  : 'Context for the young creator behind this story. Credit name and category carry the rest.'}
           </p>
           <div className="mt-3 grid gap-4 sm:grid-cols-2">
             {kind === 'publication' ? (
@@ -246,6 +248,52 @@ export function EntryEditorPanel({
                 <div className="sm:col-span-2">
                   <FormTextarea
                     label="Usage notes"
+                    value={metadata.usageNotes ?? ''}
+                    onChange={(value) => setMetadataField('usageNotes', value)}
+                  />
+                </div>
+              </>
+            ) : null}
+            {kind === 'statistics' ? (
+              <>
+                <FormInput
+                  label="Data format"
+                  value={metadata.datasetFormat ?? ''}
+                  onChange={(value) => setMetadataField('datasetFormat', value)}
+                  placeholder="e.g. CSV, XLSX, PDF report"
+                />
+                <FormInput
+                  label="License"
+                  value={metadata.license ?? ''}
+                  onChange={(value) => setMetadataField('license', value)}
+                  placeholder="e.g. CC BY 4.0"
+                />
+                <FormInput
+                  label="Period start"
+                  value={metadata.temporalStart ?? ''}
+                  onChange={(value) => setMetadataField('temporalStart', value)}
+                  placeholder="YYYY-MM-DD"
+                />
+                <FormInput
+                  label="Period end"
+                  value={metadata.temporalEnd ?? ''}
+                  onChange={(value) => setMetadataField('temporalEnd', value)}
+                  placeholder="YYYY-MM-DD"
+                />
+                <FormInput
+                  label="Geographic coverage"
+                  value={metadata.spatialCoverage ?? ''}
+                  onChange={(value) => setMetadataField('spatialCoverage', value)}
+                  placeholder="e.g. Kenya, 47 counties"
+                />
+                <FormInput
+                  label="Source / rights holder"
+                  value={metadata.rightsHolder ?? ''}
+                  onChange={(value) => setMetadataField('rightsHolder', value)}
+                />
+                <div className="sm:col-span-2">
+                  <FormTextarea
+                    label="Methodology & usage notes"
                     value={metadata.usageNotes ?? ''}
                     onChange={(value) => setMetadataField('usageNotes', value)}
                   />

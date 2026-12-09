@@ -20,6 +20,7 @@ export const KINDS: Array<{ value: RepositoryKind; label: string }> = [
   { value: 'publication', label: 'Publication' },
   { value: 'dataset', label: 'Dataset' },
   { value: 'youth_story', label: 'Youth story' },
+  { value: 'statistics', label: 'Statistics' },
 ]
 
 export const CATEGORIES: Record<RepositoryKind, string[]> = {
@@ -30,6 +31,7 @@ export const CATEGORIES: Record<RepositoryKind, string[]> = {
   publication: ['Programme document', 'Training manual', 'Research report', 'Guideline', 'Annual report', 'Policy brief', 'Other'],
   dataset: ['Programme dataset', 'County dataset', 'Tourism dataset', 'Conservation dataset', 'Media catalogue', 'Other'],
   youth_story: ['Conservation', 'Tourism', 'Entrepreneurship', 'Women in tourism', 'Digital creators', 'Community impact', 'Other'],
+  statistics: ['Tourism statistics', 'Conservation statistics', 'Programme statistics', 'County statistics', 'Youth statistics', 'Other'],
 }
 
 export const STATUSES: Array<{ value: RepositoryStatus; label: string }> = [
@@ -42,7 +44,7 @@ export const STATUSES: Array<{ value: RepositoryStatus; label: string }> = [
 ]
 
 /** Kinds that carry their own metadata section in the entry editor. */
-export const METADATA_KINDS: readonly RepositoryKind[] = ['publication', 'dataset', 'youth_story']
+export const METADATA_KINDS: readonly RepositoryKind[] = ['publication', 'dataset', 'youth_story', 'statistics']
 
 export function kindHasMetadata(kind: RepositoryKind | undefined | null): boolean {
   return !!kind && METADATA_KINDS.includes(kind)
@@ -101,6 +103,11 @@ function metadataKeysForKind(kind: RepositoryKind): readonly string[] | null {
       return DATASET_METADATA_KEYS
     case 'youth_story':
       return YOUTH_STORY_METADATA_KEYS
+    case 'statistics':
+      // Statistics reuses the dataset-style metadata fields (format, temporal
+      // + spatial coverage, rights holder, usage notes, license); the admin
+      // metadata upsert is kind-agnostic, so these promote to the same columns.
+      return DATASET_METADATA_KEYS
     default:
       return null
   }
