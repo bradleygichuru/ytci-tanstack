@@ -29,7 +29,7 @@ import { Route as AuthenticatedLmsRouteImport } from './routes/_authenticated/lm
 import { Route as AuthenticatedMarketplaceRouteImport } from './routes/_authenticated/marketplace'
 import { Route as AuthenticatedMediaRouteImport } from './routes/_authenticated/media'
 import { Route as AuthenticatedRecognitionRouteRouteImport } from './routes/_authenticated/recognition/route'
-import { Route as AuthenticatedRepositoryRouteImport } from './routes/_authenticated/repository'
+import { Route as AuthenticatedRepositoryRouteRouteImport } from './routes/_authenticated/repository/route'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as AuthenticatedThenNowRouteRouteImport } from './routes/_authenticated/then-now/route'
 import { Route as AuthenticatedUsersRouteImport } from './routes/_authenticated/users'
@@ -60,6 +60,10 @@ import { Route as AuthenticatedRecognitionLeaderboardRouteImport } from './route
 import { Route as AuthenticatedRecognitionMissionsRouteImport } from './routes/_authenticated/recognition/missions'
 import { Route as AuthenticatedRecognitionReportsRouteImport } from './routes/_authenticated/recognition/reports'
 import { Route as AuthenticatedRecognitionSeasonsRouteImport } from './routes/_authenticated/recognition/seasons'
+import { Route as AuthenticatedRepositoryIndexRouteImport } from './routes/_authenticated/repository/index'
+import { Route as AuthenticatedRepositoryEntriesRouteRouteImport } from './routes/_authenticated/repository/entries/route'
+import { Route as AuthenticatedRepositorySettingsRouteImport } from './routes/_authenticated/repository/settings'
+import { Route as AuthenticatedRepositorySubmissionsRouteRouteImport } from './routes/_authenticated/repository/submissions/route'
 import { Route as AuthenticatedThenNowIndexRouteImport } from './routes/_authenticated/then-now/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthenticatedProgrammeEventsIndexRouteImport } from './routes/_authenticated/programme/events/index'
@@ -81,6 +85,9 @@ import { Route as AuthenticatedProgrammeSpeciesSourcesRouteImport } from './rout
 import { Route as AuthenticatedProgrammeSpeciesTranslationRouteImport } from './routes/_authenticated/programme/species/translation'
 import { Route as AuthenticatedRecognitionRulesIndexRouteImport } from './routes/_authenticated/recognition/rules/index'
 import { Route as AuthenticatedRecognitionRulesRuleIdRouteImport } from './routes/_authenticated/recognition/rules/$ruleId'
+import { Route as AuthenticatedRepositoryEntriesIdRouteImport } from './routes/_authenticated/repository/entries/$id'
+import { Route as AuthenticatedRepositoryEntriesNewRouteImport } from './routes/_authenticated/repository/entries/new'
+import { Route as AuthenticatedRepositorySubmissionsIdRouteImport } from './routes/_authenticated/repository/submissions/$id'
 import { Route as AuthenticatedThenNowExperiencesIndexRouteImport } from './routes/_authenticated/then-now/experiences/index'
 import { Route as AuthenticatedThenNowExperiencesExperienceIdRouteImport } from './routes/_authenticated/then-now/experiences/$experienceId'
 import { Route as AuthenticatedThenNowExperiencesNewRouteImport } from './routes/_authenticated/then-now/experiences/new'
@@ -198,11 +205,12 @@ const AuthenticatedRecognitionRouteRoute =
     path: '/recognition',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedRepositoryRoute = AuthenticatedRepositoryRouteImport.update({
-  id: '/repository',
-  path: '/repository',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
+const AuthenticatedRepositoryRouteRoute =
+  AuthenticatedRepositoryRouteRouteImport.update({
+    id: '/repository',
+    path: '/repository',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -381,6 +389,30 @@ const AuthenticatedRecognitionSeasonsRoute =
     path: '/seasons',
     getParentRoute: () => AuthenticatedRecognitionRouteRoute,
   } as any)
+const AuthenticatedRepositoryIndexRoute =
+  AuthenticatedRepositoryIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedRepositoryRouteRoute,
+  } as any)
+const AuthenticatedRepositoryEntriesRouteRoute =
+  AuthenticatedRepositoryEntriesRouteRouteImport.update({
+    id: '/entries',
+    path: '/entries',
+    getParentRoute: () => AuthenticatedRepositoryRouteRoute,
+  } as any)
+const AuthenticatedRepositorySettingsRoute =
+  AuthenticatedRepositorySettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedRepositoryRouteRoute,
+  } as any)
+const AuthenticatedRepositorySubmissionsRouteRoute =
+  AuthenticatedRepositorySubmissionsRouteRouteImport.update({
+    id: '/submissions',
+    path: '/submissions',
+    getParentRoute: () => AuthenticatedRepositoryRouteRoute,
+  } as any)
 const AuthenticatedThenNowIndexRoute =
   AuthenticatedThenNowIndexRouteImport.update({
     id: '/',
@@ -506,6 +538,24 @@ const AuthenticatedRecognitionRulesRuleIdRoute =
     path: '/rules/$ruleId',
     getParentRoute: () => AuthenticatedRecognitionRouteRoute,
   } as any)
+const AuthenticatedRepositoryEntriesIdRoute =
+  AuthenticatedRepositoryEntriesIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => AuthenticatedRepositoryEntriesRouteRoute,
+  } as any)
+const AuthenticatedRepositoryEntriesNewRoute =
+  AuthenticatedRepositoryEntriesNewRouteImport.update({
+    id: '/new',
+    path: '/new',
+    getParentRoute: () => AuthenticatedRepositoryEntriesRouteRoute,
+  } as any)
+const AuthenticatedRepositorySubmissionsIdRoute =
+  AuthenticatedRepositorySubmissionsIdRouteImport.update({
+    id: '/$id',
+    path: '/$id',
+    getParentRoute: () => AuthenticatedRepositorySubmissionsRouteRoute,
+  } as any)
 const AuthenticatedThenNowExperiencesIndexRoute =
   AuthenticatedThenNowExperiencesIndexRouteImport.update({
     id: '/experiences/',
@@ -574,6 +624,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/analytics': typeof AuthenticatedAnalyticsRouteRouteWithChildren
   '/recognition': typeof AuthenticatedRecognitionRouteRouteWithChildren
+  '/repository': typeof AuthenticatedRepositoryRouteRouteWithChildren
   '/then-now': typeof AuthenticatedThenNowRouteRouteWithChildren
   '/ai-config': typeof AuthenticatedAiConfigRoute
   '/audio-stories': typeof AuthenticatedAudioStoriesRoute
@@ -587,11 +638,12 @@ export interface FileRoutesByFullPath {
   '/lms': typeof AuthenticatedLmsRoute
   '/marketplace': typeof AuthenticatedMarketplaceRoute
   '/media': typeof AuthenticatedMediaRoute
-  '/repository': typeof AuthenticatedRepositoryRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/users': typeof AuthenticatedUsersRoute
   '/programme/events': typeof AuthenticatedProgrammeEventsRouteRouteWithChildren
   '/programme/species': typeof AuthenticatedProgrammeSpeciesRouteRouteWithChildren
+  '/repository/entries': typeof AuthenticatedRepositoryEntriesRouteRouteWithChildren
+  '/repository/submissions': typeof AuthenticatedRepositorySubmissionsRouteRouteWithChildren
   '/analytics/adoption': typeof AuthenticatedAnalyticsAdoptionRoute
   '/analytics/content': typeof AuthenticatedAnalyticsContentRoute
   '/analytics/funnels': typeof AuthenticatedAnalyticsFunnelsRoute
@@ -614,10 +666,12 @@ export interface FileRoutesByFullPath {
   '/recognition/missions': typeof AuthenticatedRecognitionMissionsRoute
   '/recognition/reports': typeof AuthenticatedRecognitionReportsRoute
   '/recognition/seasons': typeof AuthenticatedRecognitionSeasonsRoute
+  '/repository/settings': typeof AuthenticatedRepositorySettingsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/analytics/': typeof AuthenticatedAnalyticsIndexRoute
   '/programme/': typeof AuthenticatedProgrammeIndexRoute
   '/recognition/': typeof AuthenticatedRecognitionIndexRoute
+  '/repository/': typeof AuthenticatedRepositoryIndexRoute
   '/then-now/': typeof AuthenticatedThenNowIndexRoute
   '/programme/events/$eventId': typeof AuthenticatedProgrammeEventsEventIdRoute
   '/programme/events/agenda': typeof AuthenticatedProgrammeEventsAgendaRoute
@@ -635,6 +689,9 @@ export interface FileRoutesByFullPath {
   '/programme/species/sources': typeof AuthenticatedProgrammeSpeciesSourcesRoute
   '/programme/species/translation': typeof AuthenticatedProgrammeSpeciesTranslationRoute
   '/recognition/rules/$ruleId': typeof AuthenticatedRecognitionRulesRuleIdRoute
+  '/repository/entries/$id': typeof AuthenticatedRepositoryEntriesIdRoute
+  '/repository/entries/new': typeof AuthenticatedRepositoryEntriesNewRoute
+  '/repository/submissions/$id': typeof AuthenticatedRepositorySubmissionsIdRoute
   '/then-now/experiences/$experienceId': typeof AuthenticatedThenNowExperiencesExperienceIdRoute
   '/then-now/experiences/new': typeof AuthenticatedThenNowExperiencesNewRoute
   '/then-now/review/$revisionId': typeof AuthenticatedThenNowReviewRevisionIdRoute
@@ -667,9 +724,10 @@ export interface FileRoutesByTo {
   '/lms': typeof AuthenticatedLmsRoute
   '/marketplace': typeof AuthenticatedMarketplaceRoute
   '/media': typeof AuthenticatedMediaRoute
-  '/repository': typeof AuthenticatedRepositoryRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/users': typeof AuthenticatedUsersRoute
+  '/repository/entries': typeof AuthenticatedRepositoryEntriesRouteRouteWithChildren
+  '/repository/submissions': typeof AuthenticatedRepositorySubmissionsRouteRouteWithChildren
   '/analytics/adoption': typeof AuthenticatedAnalyticsAdoptionRoute
   '/analytics/content': typeof AuthenticatedAnalyticsContentRoute
   '/analytics/funnels': typeof AuthenticatedAnalyticsFunnelsRoute
@@ -692,10 +750,12 @@ export interface FileRoutesByTo {
   '/recognition/missions': typeof AuthenticatedRecognitionMissionsRoute
   '/recognition/reports': typeof AuthenticatedRecognitionReportsRoute
   '/recognition/seasons': typeof AuthenticatedRecognitionSeasonsRoute
+  '/repository/settings': typeof AuthenticatedRepositorySettingsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/analytics': typeof AuthenticatedAnalyticsIndexRoute
   '/programme': typeof AuthenticatedProgrammeIndexRoute
   '/recognition': typeof AuthenticatedRecognitionIndexRoute
+  '/repository': typeof AuthenticatedRepositoryIndexRoute
   '/then-now': typeof AuthenticatedThenNowIndexRoute
   '/programme/events/$eventId': typeof AuthenticatedProgrammeEventsEventIdRoute
   '/programme/events/agenda': typeof AuthenticatedProgrammeEventsAgendaRoute
@@ -713,6 +773,9 @@ export interface FileRoutesByTo {
   '/programme/species/sources': typeof AuthenticatedProgrammeSpeciesSourcesRoute
   '/programme/species/translation': typeof AuthenticatedProgrammeSpeciesTranslationRoute
   '/recognition/rules/$ruleId': typeof AuthenticatedRecognitionRulesRuleIdRoute
+  '/repository/entries/$id': typeof AuthenticatedRepositoryEntriesIdRoute
+  '/repository/entries/new': typeof AuthenticatedRepositoryEntriesNewRoute
+  '/repository/submissions/$id': typeof AuthenticatedRepositorySubmissionsIdRoute
   '/then-now/experiences/$experienceId': typeof AuthenticatedThenNowExperiencesExperienceIdRoute
   '/then-now/experiences/new': typeof AuthenticatedThenNowExperiencesNewRoute
   '/then-now/review/$revisionId': typeof AuthenticatedThenNowReviewRevisionIdRoute
@@ -737,6 +800,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRouteRouteWithChildren
   '/_authenticated/recognition': typeof AuthenticatedRecognitionRouteRouteWithChildren
+  '/_authenticated/repository': typeof AuthenticatedRepositoryRouteRouteWithChildren
   '/_authenticated/then-now': typeof AuthenticatedThenNowRouteRouteWithChildren
   '/_authenticated/ai-config': typeof AuthenticatedAiConfigRoute
   '/_authenticated/audio-stories': typeof AuthenticatedAudioStoriesRoute
@@ -750,11 +814,12 @@ export interface FileRoutesById {
   '/_authenticated/lms': typeof AuthenticatedLmsRoute
   '/_authenticated/marketplace': typeof AuthenticatedMarketplaceRoute
   '/_authenticated/media': typeof AuthenticatedMediaRoute
-  '/_authenticated/repository': typeof AuthenticatedRepositoryRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_authenticated/users': typeof AuthenticatedUsersRoute
   '/_authenticated/programme/events': typeof AuthenticatedProgrammeEventsRouteRouteWithChildren
   '/_authenticated/programme/species': typeof AuthenticatedProgrammeSpeciesRouteRouteWithChildren
+  '/_authenticated/repository/entries': typeof AuthenticatedRepositoryEntriesRouteRouteWithChildren
+  '/_authenticated/repository/submissions': typeof AuthenticatedRepositorySubmissionsRouteRouteWithChildren
   '/_authenticated/analytics/adoption': typeof AuthenticatedAnalyticsAdoptionRoute
   '/_authenticated/analytics/content': typeof AuthenticatedAnalyticsContentRoute
   '/_authenticated/analytics/funnels': typeof AuthenticatedAnalyticsFunnelsRoute
@@ -777,10 +842,12 @@ export interface FileRoutesById {
   '/_authenticated/recognition/missions': typeof AuthenticatedRecognitionMissionsRoute
   '/_authenticated/recognition/reports': typeof AuthenticatedRecognitionReportsRoute
   '/_authenticated/recognition/seasons': typeof AuthenticatedRecognitionSeasonsRoute
+  '/_authenticated/repository/settings': typeof AuthenticatedRepositorySettingsRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_authenticated/analytics/': typeof AuthenticatedAnalyticsIndexRoute
   '/_authenticated/programme/': typeof AuthenticatedProgrammeIndexRoute
   '/_authenticated/recognition/': typeof AuthenticatedRecognitionIndexRoute
+  '/_authenticated/repository/': typeof AuthenticatedRepositoryIndexRoute
   '/_authenticated/then-now/': typeof AuthenticatedThenNowIndexRoute
   '/_authenticated/programme/events/$eventId': typeof AuthenticatedProgrammeEventsEventIdRoute
   '/_authenticated/programme/events/agenda': typeof AuthenticatedProgrammeEventsAgendaRoute
@@ -798,6 +865,9 @@ export interface FileRoutesById {
   '/_authenticated/programme/species/sources': typeof AuthenticatedProgrammeSpeciesSourcesRoute
   '/_authenticated/programme/species/translation': typeof AuthenticatedProgrammeSpeciesTranslationRoute
   '/_authenticated/recognition/rules/$ruleId': typeof AuthenticatedRecognitionRulesRuleIdRoute
+  '/_authenticated/repository/entries/$id': typeof AuthenticatedRepositoryEntriesIdRoute
+  '/_authenticated/repository/entries/new': typeof AuthenticatedRepositoryEntriesNewRoute
+  '/_authenticated/repository/submissions/$id': typeof AuthenticatedRepositorySubmissionsIdRoute
   '/_authenticated/then-now/experiences/$experienceId': typeof AuthenticatedThenNowExperiencesExperienceIdRoute
   '/_authenticated/then-now/experiences/new': typeof AuthenticatedThenNowExperiencesNewRoute
   '/_authenticated/then-now/review/$revisionId': typeof AuthenticatedThenNowReviewRevisionIdRoute
@@ -822,6 +892,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/analytics'
     | '/recognition'
+    | '/repository'
     | '/then-now'
     | '/ai-config'
     | '/audio-stories'
@@ -835,11 +906,12 @@ export interface FileRouteTypes {
     | '/lms'
     | '/marketplace'
     | '/media'
-    | '/repository'
     | '/settings'
     | '/users'
     | '/programme/events'
     | '/programme/species'
+    | '/repository/entries'
+    | '/repository/submissions'
     | '/analytics/adoption'
     | '/analytics/content'
     | '/analytics/funnels'
@@ -862,10 +934,12 @@ export interface FileRouteTypes {
     | '/recognition/missions'
     | '/recognition/reports'
     | '/recognition/seasons'
+    | '/repository/settings'
     | '/api/auth/$'
     | '/analytics/'
     | '/programme/'
     | '/recognition/'
+    | '/repository/'
     | '/then-now/'
     | '/programme/events/$eventId'
     | '/programme/events/agenda'
@@ -883,6 +957,9 @@ export interface FileRouteTypes {
     | '/programme/species/sources'
     | '/programme/species/translation'
     | '/recognition/rules/$ruleId'
+    | '/repository/entries/$id'
+    | '/repository/entries/new'
+    | '/repository/submissions/$id'
     | '/then-now/experiences/$experienceId'
     | '/then-now/experiences/new'
     | '/then-now/review/$revisionId'
@@ -915,9 +992,10 @@ export interface FileRouteTypes {
     | '/lms'
     | '/marketplace'
     | '/media'
-    | '/repository'
     | '/settings'
     | '/users'
+    | '/repository/entries'
+    | '/repository/submissions'
     | '/analytics/adoption'
     | '/analytics/content'
     | '/analytics/funnels'
@@ -940,10 +1018,12 @@ export interface FileRouteTypes {
     | '/recognition/missions'
     | '/recognition/reports'
     | '/recognition/seasons'
+    | '/repository/settings'
     | '/api/auth/$'
     | '/analytics'
     | '/programme'
     | '/recognition'
+    | '/repository'
     | '/then-now'
     | '/programme/events/$eventId'
     | '/programme/events/agenda'
@@ -961,6 +1041,9 @@ export interface FileRouteTypes {
     | '/programme/species/sources'
     | '/programme/species/translation'
     | '/recognition/rules/$ruleId'
+    | '/repository/entries/$id'
+    | '/repository/entries/new'
+    | '/repository/submissions/$id'
     | '/then-now/experiences/$experienceId'
     | '/then-now/experiences/new'
     | '/then-now/review/$revisionId'
@@ -984,6 +1067,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/analytics'
     | '/_authenticated/recognition'
+    | '/_authenticated/repository'
     | '/_authenticated/then-now'
     | '/_authenticated/ai-config'
     | '/_authenticated/audio-stories'
@@ -997,11 +1081,12 @@ export interface FileRouteTypes {
     | '/_authenticated/lms'
     | '/_authenticated/marketplace'
     | '/_authenticated/media'
-    | '/_authenticated/repository'
     | '/_authenticated/settings'
     | '/_authenticated/users'
     | '/_authenticated/programme/events'
     | '/_authenticated/programme/species'
+    | '/_authenticated/repository/entries'
+    | '/_authenticated/repository/submissions'
     | '/_authenticated/analytics/adoption'
     | '/_authenticated/analytics/content'
     | '/_authenticated/analytics/funnels'
@@ -1024,10 +1109,12 @@ export interface FileRouteTypes {
     | '/_authenticated/recognition/missions'
     | '/_authenticated/recognition/reports'
     | '/_authenticated/recognition/seasons'
+    | '/_authenticated/repository/settings'
     | '/api/auth/$'
     | '/_authenticated/analytics/'
     | '/_authenticated/programme/'
     | '/_authenticated/recognition/'
+    | '/_authenticated/repository/'
     | '/_authenticated/then-now/'
     | '/_authenticated/programme/events/$eventId'
     | '/_authenticated/programme/events/agenda'
@@ -1045,6 +1132,9 @@ export interface FileRouteTypes {
     | '/_authenticated/programme/species/sources'
     | '/_authenticated/programme/species/translation'
     | '/_authenticated/recognition/rules/$ruleId'
+    | '/_authenticated/repository/entries/$id'
+    | '/_authenticated/repository/entries/new'
+    | '/_authenticated/repository/submissions/$id'
     | '/_authenticated/then-now/experiences/$experienceId'
     | '/_authenticated/then-now/experiences/new'
     | '/_authenticated/then-now/review/$revisionId'
@@ -1217,7 +1307,7 @@ declare module '@tanstack/react-router' {
       id: '/_authenticated/repository'
       path: '/repository'
       fullPath: '/repository'
-      preLoaderRoute: typeof AuthenticatedRepositoryRouteImport
+      preLoaderRoute: typeof AuthenticatedRepositoryRouteRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/settings': {
@@ -1430,6 +1520,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRecognitionSeasonsRouteImport
       parentRoute: typeof AuthenticatedRecognitionRouteRoute
     }
+    '/_authenticated/repository/': {
+      id: '/_authenticated/repository/'
+      path: '/'
+      fullPath: '/repository/'
+      preLoaderRoute: typeof AuthenticatedRepositoryIndexRouteImport
+      parentRoute: typeof AuthenticatedRepositoryRouteRoute
+    }
+    '/_authenticated/repository/entries': {
+      id: '/_authenticated/repository/entries'
+      path: '/entries'
+      fullPath: '/repository/entries'
+      preLoaderRoute: typeof AuthenticatedRepositoryEntriesRouteRouteImport
+      parentRoute: typeof AuthenticatedRepositoryRouteRoute
+    }
+    '/_authenticated/repository/settings': {
+      id: '/_authenticated/repository/settings'
+      path: '/settings'
+      fullPath: '/repository/settings'
+      preLoaderRoute: typeof AuthenticatedRepositorySettingsRouteImport
+      parentRoute: typeof AuthenticatedRepositoryRouteRoute
+    }
+    '/_authenticated/repository/submissions': {
+      id: '/_authenticated/repository/submissions'
+      path: '/submissions'
+      fullPath: '/repository/submissions'
+      preLoaderRoute: typeof AuthenticatedRepositorySubmissionsRouteRouteImport
+      parentRoute: typeof AuthenticatedRepositoryRouteRoute
+    }
     '/_authenticated/then-now/': {
       id: '/_authenticated/then-now/'
       path: '/'
@@ -1576,6 +1694,27 @@ declare module '@tanstack/react-router' {
       fullPath: '/recognition/rules/$ruleId'
       preLoaderRoute: typeof AuthenticatedRecognitionRulesRuleIdRouteImport
       parentRoute: typeof AuthenticatedRecognitionRouteRoute
+    }
+    '/_authenticated/repository/entries/$id': {
+      id: '/_authenticated/repository/entries/$id'
+      path: '/$id'
+      fullPath: '/repository/entries/$id'
+      preLoaderRoute: typeof AuthenticatedRepositoryEntriesIdRouteImport
+      parentRoute: typeof AuthenticatedRepositoryEntriesRouteRoute
+    }
+    '/_authenticated/repository/entries/new': {
+      id: '/_authenticated/repository/entries/new'
+      path: '/new'
+      fullPath: '/repository/entries/new'
+      preLoaderRoute: typeof AuthenticatedRepositoryEntriesNewRouteImport
+      parentRoute: typeof AuthenticatedRepositoryEntriesRouteRoute
+    }
+    '/_authenticated/repository/submissions/$id': {
+      id: '/_authenticated/repository/submissions/$id'
+      path: '/$id'
+      fullPath: '/repository/submissions/$id'
+      preLoaderRoute: typeof AuthenticatedRepositorySubmissionsIdRouteImport
+      parentRoute: typeof AuthenticatedRepositorySubmissionsRouteRoute
     }
     '/_authenticated/then-now/experiences/': {
       id: '/_authenticated/then-now/experiences/'
@@ -1725,6 +1864,61 @@ const AuthenticatedRecognitionRouteRouteWithChildren =
     AuthenticatedRecognitionRouteRouteChildren,
   )
 
+interface AuthenticatedRepositoryEntriesRouteRouteChildren {
+  AuthenticatedRepositoryEntriesIdRoute: typeof AuthenticatedRepositoryEntriesIdRoute
+  AuthenticatedRepositoryEntriesNewRoute: typeof AuthenticatedRepositoryEntriesNewRoute
+}
+
+const AuthenticatedRepositoryEntriesRouteRouteChildren: AuthenticatedRepositoryEntriesRouteRouteChildren =
+  {
+    AuthenticatedRepositoryEntriesIdRoute:
+      AuthenticatedRepositoryEntriesIdRoute,
+    AuthenticatedRepositoryEntriesNewRoute:
+      AuthenticatedRepositoryEntriesNewRoute,
+  }
+
+const AuthenticatedRepositoryEntriesRouteRouteWithChildren =
+  AuthenticatedRepositoryEntriesRouteRoute._addFileChildren(
+    AuthenticatedRepositoryEntriesRouteRouteChildren,
+  )
+
+interface AuthenticatedRepositorySubmissionsRouteRouteChildren {
+  AuthenticatedRepositorySubmissionsIdRoute: typeof AuthenticatedRepositorySubmissionsIdRoute
+}
+
+const AuthenticatedRepositorySubmissionsRouteRouteChildren: AuthenticatedRepositorySubmissionsRouteRouteChildren =
+  {
+    AuthenticatedRepositorySubmissionsIdRoute:
+      AuthenticatedRepositorySubmissionsIdRoute,
+  }
+
+const AuthenticatedRepositorySubmissionsRouteRouteWithChildren =
+  AuthenticatedRepositorySubmissionsRouteRoute._addFileChildren(
+    AuthenticatedRepositorySubmissionsRouteRouteChildren,
+  )
+
+interface AuthenticatedRepositoryRouteRouteChildren {
+  AuthenticatedRepositoryEntriesRouteRoute: typeof AuthenticatedRepositoryEntriesRouteRouteWithChildren
+  AuthenticatedRepositorySubmissionsRouteRoute: typeof AuthenticatedRepositorySubmissionsRouteRouteWithChildren
+  AuthenticatedRepositorySettingsRoute: typeof AuthenticatedRepositorySettingsRoute
+  AuthenticatedRepositoryIndexRoute: typeof AuthenticatedRepositoryIndexRoute
+}
+
+const AuthenticatedRepositoryRouteRouteChildren: AuthenticatedRepositoryRouteRouteChildren =
+  {
+    AuthenticatedRepositoryEntriesRouteRoute:
+      AuthenticatedRepositoryEntriesRouteRouteWithChildren,
+    AuthenticatedRepositorySubmissionsRouteRoute:
+      AuthenticatedRepositorySubmissionsRouteRouteWithChildren,
+    AuthenticatedRepositorySettingsRoute: AuthenticatedRepositorySettingsRoute,
+    AuthenticatedRepositoryIndexRoute: AuthenticatedRepositoryIndexRoute,
+  }
+
+const AuthenticatedRepositoryRouteRouteWithChildren =
+  AuthenticatedRepositoryRouteRoute._addFileChildren(
+    AuthenticatedRepositoryRouteRouteChildren,
+  )
+
 interface AuthenticatedThenNowRouteRouteChildren {
   AuthenticatedThenNowIndexRoute: typeof AuthenticatedThenNowIndexRoute
   AuthenticatedThenNowExperiencesExperienceIdRoute: typeof AuthenticatedThenNowExperiencesExperienceIdRoute
@@ -1841,6 +2035,7 @@ const AuthenticatedProgrammeSpeciesRouteRouteWithChildren =
 interface AuthenticatedRouteChildren {
   AuthenticatedAnalyticsRouteRoute: typeof AuthenticatedAnalyticsRouteRouteWithChildren
   AuthenticatedRecognitionRouteRoute: typeof AuthenticatedRecognitionRouteRouteWithChildren
+  AuthenticatedRepositoryRouteRoute: typeof AuthenticatedRepositoryRouteRouteWithChildren
   AuthenticatedThenNowRouteRoute: typeof AuthenticatedThenNowRouteRouteWithChildren
   AuthenticatedAiConfigRoute: typeof AuthenticatedAiConfigRoute
   AuthenticatedAudioStoriesRoute: typeof AuthenticatedAudioStoriesRoute
@@ -1854,7 +2049,6 @@ interface AuthenticatedRouteChildren {
   AuthenticatedLmsRoute: typeof AuthenticatedLmsRoute
   AuthenticatedMarketplaceRoute: typeof AuthenticatedMarketplaceRoute
   AuthenticatedMediaRoute: typeof AuthenticatedMediaRoute
-  AuthenticatedRepositoryRoute: typeof AuthenticatedRepositoryRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedUsersRoute: typeof AuthenticatedUsersRoute
   AuthenticatedProgrammeEventsRouteRoute: typeof AuthenticatedProgrammeEventsRouteRouteWithChildren
@@ -1871,6 +2065,8 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
     AuthenticatedAnalyticsRouteRouteWithChildren,
   AuthenticatedRecognitionRouteRoute:
     AuthenticatedRecognitionRouteRouteWithChildren,
+  AuthenticatedRepositoryRouteRoute:
+    AuthenticatedRepositoryRouteRouteWithChildren,
   AuthenticatedThenNowRouteRoute: AuthenticatedThenNowRouteRouteWithChildren,
   AuthenticatedAiConfigRoute: AuthenticatedAiConfigRoute,
   AuthenticatedAudioStoriesRoute: AuthenticatedAudioStoriesRoute,
@@ -1884,7 +2080,6 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedLmsRoute: AuthenticatedLmsRoute,
   AuthenticatedMarketplaceRoute: AuthenticatedMarketplaceRoute,
   AuthenticatedMediaRoute: AuthenticatedMediaRoute,
-  AuthenticatedRepositoryRoute: AuthenticatedRepositoryRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedUsersRoute: AuthenticatedUsersRoute,
   AuthenticatedProgrammeEventsRouteRoute:

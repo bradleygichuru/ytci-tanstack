@@ -32,12 +32,12 @@ test.describe('repository admin', () => {
     await login(page)
     await page.goto('/repository')
 
-    await page.getByRole('button', { name: 'Submissions', exact: true }).click()
+    await page.getByRole('link', { name: 'Submissions', exact: true }).click()
     await expect(page.getByText('No submissions are waiting for review.')).toBeVisible({
       timeout: 15000,
     })
 
-    await page.getByRole('button', { name: 'Settings', exact: true }).click()
+    await page.getByRole('link', { name: 'Settings', exact: true }).click()
     await expect(page.getByText('Public submissions open')).toBeVisible({ timeout: 15000 })
   })
 })
