@@ -63,18 +63,20 @@ test.describe('repository admin', () => {
       .toBe(true)
     await category.selectOption('Tourism statistics')
 
-    // The dataset-style metadata section renders for the statistics kind. (Its
-    // payload shape is unit-tested in constants.test.ts; the conditional inputs
-    // are asserted here rather than driven, matching how the create flow is
-    // exercised end-to-end with the required fields.)
-    await expect(panel.getByRole('textbox', { name: /^Data format/ })).toBeVisible()
+    // The dataset-style metadata section renders for the statistics kind.
+    const dataFormat = panel.getByRole('textbox', { name: /^Data format/ })
+    await expect(dataFormat).toBeVisible()
     await expect(panel.getByRole('textbox', { name: /^Period start/ })).toBeVisible()
     await expect(panel.getByRole('textbox', { name: /^Geographic coverage/ })).toBeVisible()
     await expect(panel.getByRole('textbox', { name: /^Source \/ rights holder/ })).toBeVisible()
+    // Let the conditionally-rendered metadata inputs hydrate before filling.
+    await page.waitForTimeout(500)
 
     const title = `E2E Statistics ${Date.now()}`
     await panel.getByRole('textbox', { name: /^Title/ }).fill(title)
     await panel.getByRole('textbox', { name: /^Summary/ }).fill('Kenya tourism arrival statistics created by the e2e suite.')
+    await dataFormat.fill('CSV')
+    await panel.getByRole('textbox', { name: /^Geographic coverage/ }).fill('Kenya')
 
     await page.getByRole('button', { name: /Save draft/i }).click()
 
@@ -82,6 +84,9 @@ test.describe('repository admin', () => {
     // /new create route (a bare /repository/entries/<seg> pattern matches it too).
     await page.waitForURL(/\/repository\/entries\/(?!new$)[^/]+$/, { timeout: 20000 })
     await expect(page.getByRole('heading', { name: title })).toBeVisible({ timeout: 15000 })
+
+    // Dataset-style metadata round-trips (read back into the editor).
+    await expect(panel.getByRole('textbox', { name: /^Data format/ })).toHaveValue('CSV', { timeout: 10000 })
 
     // Cleanup: delete through the UI confirm dialog.
     await page.getByRole('button', { name: 'Delete', exact: true }).click()
