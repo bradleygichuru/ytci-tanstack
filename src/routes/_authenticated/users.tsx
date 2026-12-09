@@ -1,7 +1,7 @@
 import { redirect } from '@tanstack/react-router'
 import { requirePermission } from '#/lib/authz'
 import { createFileRoute } from '@tanstack/react-router'
-import { useEffect, useState, useCallback, useRef } from 'react'
+import { useEffect, useState, useCallback, useRef, useId } from 'react'
 import { toast } from 'sonner'
 import { authClient } from '#/lib/auth-client'
 import {
@@ -95,6 +95,8 @@ function UsersPage() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const requestSeq = useRef(0)
+  const createRoleId = useId()
+  const editorRoleId = useId()
 
   const filtersRef = useRef<Filters>({ search: '', role: null, status: 'all', page: 1 })
   const [filters, setFilters] = useState<Filters>({ search: '', role: null, status: 'all', page: 1 })
@@ -298,6 +300,7 @@ function UsersPage() {
               <MagnifyingGlass className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" weight="duotone" />
               <input
                 placeholder="Search by name or email..."
+                aria-label="Search users by name or email"
                 value={filters.search}
                 onChange={e => handleSearchChange(e.target.value)}
                 className="h-9 w-60 rounded-md border border-border bg-card pl-9 text-sm text-foreground placeholder:text-muted-foreground focus:border-primary focus:ring-1 focus:ring-primary" />
@@ -344,7 +347,18 @@ function UsersPage() {
                   const isSelected = selectedId === u.id
                   return (
                     <FragmentRow key={u.id}>
-                      <tr onClick={() => handleSelect(u.id)} className={`cursor-pointer border-b hover:bg-[var(--surface-2)] ${isSelected ? 'bg-[var(--amber-bg)]' : ''}`}>
+                      <tr
+                        onClick={() => handleSelect(u.id)}
+                        tabIndex={0}
+                        aria-expanded={isSelected}
+                        aria-label={`${isSelected ? 'Collapse' : 'Expand'} edit panel for ${u.name}`}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault()
+                            handleSelect(u.id)
+                          }
+                        }}
+                        className={`cursor-pointer border-b hover:bg-[var(--surface-2)] focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset ${isSelected ? 'bg-[var(--amber-bg)]' : ''}`}>
                         <td className="px-5 py-3"><span className="font-semibold text-foreground">{u.name}</span></td>
                         <td className="px-5 py-3 text-xs text-muted-foreground">{u.email}</td>
                         <td className="px-5 py-3"><RolePill role={u.role} /></td>
@@ -361,8 +375,8 @@ function UsersPage() {
                               <UField label="Name" value={editData.name} onChange={v => setEditData({ ...editData, name: v })} />
                               <UStaticField label="Email" value={editData.email} />
                               <div>
-                                <label className="mb-1 block text-xs font-semibold text-foreground">Role</label>
-                                <select value={editData.role} disabled={!isSuperAdmin} onChange={e => setEditData({ ...editData, role: e.target.value })}
+                                <label htmlFor={editorRoleId} className="mb-1 block text-xs font-semibold text-foreground">Role</label>
+                                <select id={editorRoleId} value={editData.role} disabled={!isSuperAdmin} onChange={e => setEditData({ ...editData, role: e.target.value })}
                                   className={`w-full rounded-md border border-border px-3 py-2 text-sm ${isSuperAdmin ? 'text-foreground' : 'text-muted-foreground'} focus:border-primary disabled:cursor-not-allowed`}>
                                   {ROLE_OPTIONS.map(r => <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>)}
                                 </select>
@@ -514,8 +528,8 @@ function UsersPage() {
               <UField label="Name" value={createForm.name} onChange={v => setCreateForm(f => ({ ...f, name: v }))} />
               <UField label="Email" value={createForm.email} onChange={v => setCreateForm(f => ({ ...f, email: v }))} />
               <div>
-                <label className="mb-1 block text-xs font-semibold text-foreground">Role</label>
-                <select value={createForm.role} onChange={e => setCreateForm(f => ({ ...f, role: e.target.value }))}
+                <label htmlFor={createRoleId} className="mb-1 block text-xs font-semibold text-foreground">Role</label>
+                <select id={createRoleId} value={createForm.role} onChange={e => setCreateForm(f => ({ ...f, role: e.target.value }))}
                   className="w-full rounded-md border border-border px-3 py-2 text-sm text-foreground focus:border-primary">
                   {ROLE_OPTIONS.map(r => <option key={r} value={r}>{r.replace(/_/g, ' ')}</option>)}
                 </select>
@@ -544,9 +558,14 @@ function UsersPage() {
 }
 
 function UField({ label, value, onChange }: { label: string; value?: string; onChange: (v: string) => void }) {
-  return <div><label className="mb-1 block text-xs font-semibold text-foreground">{label}</label><input value={value ?? ''} onChange={e => onChange(e.target.value)} className="w-full rounded-md border border-border px-3 py-2 text-sm text-foreground focus:border-primary" /></div>
+  // Associate the label with its input (htmlFor/id) so the field is announced
+  // by name and resolvable via label-based queries.
+  const id = useId()
+  return <div><label htmlFor={id} className="mb-1 block text-xs font-semibold text-foreground">{label}</label><input id={id} value={value ?? ''} onChange={e => onChange(e.target.value)} className="w-full rounded-md border border-border px-3 py-2 text-sm text-foreground focus:border-primary" /></div>
 }
 function UStaticField({ label, value }: { label: string; value?: string }) {
-  return <div><label className="mb-1 block text-xs font-semibold text-foreground">{label}</label><div className="w-full rounded-md border border-border bg-[var(--surface-2)] px-3 py-2 text-sm text-muted-foreground">{value}</div></div>
+  // Read-only display: not a form control, so use a span (an orphan <label>
+  // with no associated control is an a11y smell).
+  return <div><span className="mb-1 block text-xs font-semibold text-foreground">{label}</span><div className="w-full rounded-md border border-border bg-[var(--surface-2)] px-3 py-2 text-sm text-muted-foreground">{value}</div></div>
 }
 function FragmentRow({ children }: { children: React.ReactNode }) { return <>{children}</> }

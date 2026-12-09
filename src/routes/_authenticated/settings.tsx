@@ -1,5 +1,5 @@
 import { createFileRoute, useRouter } from '@tanstack/react-router'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useId } from 'react'
 import { authClient } from '#/lib/auth-client'
 import { getOwnProfile, upsertOwnProfile } from '#/lib/profile.functions'
 import { User, Lock, Envelope, SignOut } from '@phosphor-icons/react'
@@ -338,10 +338,18 @@ function InputField({
   inputClass: string
   labelClass: string
 }) {
+  // Associate the label with its control so screen readers and label-based
+  // queries (getByLabel) can resolve it. Without htmlFor/id the field was
+  // announced only by its placeholder, if at all.
+  const id = useId()
   return (
     <div>
-      <label className={labelClass}>{label}</label>
+      <label htmlFor={id} className={labelClass}>
+        {label}
+        {required && <span className="ml-0.5 text-destructive" aria-hidden="true">*</span>}
+      </label>
       <input
+        id={id}
         type={type ?? 'text'}
         value={value}
         onChange={(e) => onChange(e.target.value)}

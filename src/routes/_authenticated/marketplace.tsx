@@ -1197,7 +1197,14 @@ function BusinessesTab({ canWrite }: { canWrite: boolean }) {
                         <tr
                           key={item.id}
                           onClick={() => handleSelect(item)}
-                          className={`cursor-pointer border-b hover:bg-[var(--surface-2)] ${isSelected ? "bg-[var(--amber-bg)]" : ""}`}
+                          tabIndex={0}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              handleSelect(item);
+                            }
+                          }}
+                          className={`cursor-pointer border-b hover:bg-[var(--surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${isSelected ? "bg-[var(--amber-bg)]" : ""}`}
                         >
                           <td className="px-5 py-3">
                             <div className="flex items-center gap-3">
@@ -1975,7 +1982,14 @@ function StaysTab({ canWrite }: { canWrite: boolean }) {
                         <tr
                           key={item.id}
                           onClick={() => handleSelect(item)}
-                          className={`cursor-pointer border-b hover:bg-[var(--surface-2)] ${isSelected ? "bg-[var(--amber-bg)]" : ""}`}
+                          tabIndex={0}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              handleSelect(item);
+                            }
+                          }}
+                          className={`cursor-pointer border-b hover:bg-[var(--surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${isSelected ? "bg-[var(--amber-bg)]" : ""}`}
                         >
                           <td className="px-5 py-3">
                             <div className="flex items-center gap-3">
@@ -2747,7 +2761,14 @@ function EsimTab({ canWrite }: { canWrite: boolean }) {
                         <tr
                           key={item.id}
                           onClick={() => handleSelect(item)}
-                          className={`cursor-pointer border-b hover:bg-[var(--surface-2)] ${isSelected ? "bg-[var(--amber-bg)]" : ""}`}
+                          tabIndex={0}
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              handleSelect(item);
+                            }
+                          }}
+                          className={`cursor-pointer border-b hover:bg-[var(--surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${isSelected ? "bg-[var(--amber-bg)]" : ""}`}
                         >
                           <td className="px-5 py-3">
                             <div className="flex items-center gap-3">

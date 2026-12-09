@@ -94,6 +94,7 @@ function CommentsPage() {
           <button
             key={s ?? 'all'}
             onClick={() => setFilter(s)}
+            aria-pressed={filter === s}
             className={`rounded-full px-4 py-2 text-xs font-bold transition-colors ${
               filter === s
                 ? 'bg-primary text-white shadow-sm'

@@ -330,7 +330,7 @@ function ConservationPage() {
                           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <FormInput label="Title" required value={editData.title} onChange={v => handleField('title', v)} error={errors.title} />
                             <FormInput label="Organizer" required value={editData.organizer} onChange={v => handleField('organizer', v)} error={errors.organizer} />
-                            <FormInput label={editData.locationPrivacyLevel === 'sensitive' ? 'Location (stored, masked in lists)' : 'Location'} value={editData.location} onChange={v => handleField('location', v)} error={errors.location} description={editData.locationPrivacyLevel === 'sensitive' ? 'Stored privately. Lists show “Location restricted”.' : undefined} />
+                            <FormInput label={editData.locationPrivacyLevel === 'sensitive' ? 'Location (stored, masked in lists)' : 'Location'} required value={editData.location} onChange={v => handleField('location', v)} error={errors.location} description={editData.locationPrivacyLevel === 'sensitive' ? 'Stored privately. Lists show “Location restricted”.' : undefined} />
                             <div>
                               <label className="mb-1 block text-xs font-semibold text-foreground">Privacy Level</label>
                               <div className="flex items-center gap-2">
@@ -383,8 +383,8 @@ function ConservationPage() {
                       <FormInput label="Title" required value={editData.title} onChange={v => handleField('title', v)} error={errors.title} />
                       <FormInput label="Organizer" required value={editData.organizer} onChange={v => handleField('organizer', v)} error={errors.organizer} />
                       {editData.locationPrivacyLevel === 'sensitive'
-                        ? <FormInput label="Location (stored, masked in lists)" value={editData.location} onChange={v => handleField('location', v)} error={errors.location} description="Stored privately. Lists show “Location restricted”." />
-                        : <FormInput label="Location" value={editData.location} onChange={v => handleField('location', v)} error={errors.location} />}
+                        ? <FormInput label="Location (stored, masked in lists)" required value={editData.location} onChange={v => handleField('location', v)} error={errors.location} description="Stored privately. Lists show “Location restricted”." />
+                        : <FormInput label="Location" required value={editData.location} onChange={v => handleField('location', v)} error={errors.location} />}
                       <div>
                         <label className="mb-1 block text-xs font-semibold text-foreground">Privacy Level</label>
                         <div className="flex items-center gap-2">

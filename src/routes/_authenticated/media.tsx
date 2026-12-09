@@ -1,7 +1,7 @@
 import { redirect } from '@tanstack/react-router'
 import { requirePermission } from '#/lib/authz'
 import { createFileRoute } from '@tanstack/react-router'
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback, useRef } from 'react'
 import { toast } from 'sonner'
 import { useApi } from '#/lib/api/use-api'
 import {
@@ -67,6 +67,11 @@ function MediaPage() {
   const [flagReason, setFlagReason] = useState('')
   const [submittingFlag, setSubmittingFlag] = useState(false)
   const [optimisticStatuses, setOptimisticStatuses] = useState<Record<string, string>>({})
+  const flagDialogRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    if (flagModal) flagDialogRef.current?.focus()
+  }, [flagModal])
 
   const loadAll = useCallback(async () => {
     setLoading(true)
@@ -274,9 +279,9 @@ function MediaPage() {
                     <p className="mt-1 line-clamp-2 text-sm text-foreground">{item.caption}</p>
                     <div className="mt-2 flex flex-wrap gap-1">
                       {(item.tags ?? []).map(t => <span key={t} className="rounded-full border border-border px-2 py-0.5 text-[10px] text-muted-foreground">{t}</span>)}
-                      <span className="text-[10px] text-muted-foreground">• {item.location}</span>
+                      {item.location ? <span className="text-[10px] text-muted-foreground">• {item.location}</span> : null}
                     </div>
-                    <div className="mt-3 flex items-center gap-3">
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
                       {currentStatus === 'pending' && (
                         <>
                           <button onClick={() => handleApprove(item.id)} disabled={isItemPending}
@@ -320,7 +325,19 @@ function MediaPage() {
           <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
             {(assets ?? []).map(a => (
               <React.Fragment key={a.id}>
-                <div onClick={() => handleSelectAsset(a.id)} className={`overflow-hidden rounded-lg border bg-card cursor-pointer ${selectedAssetId === a.id ? 'border-[var(--forest)] ring-2 ring-[var(--forest)]' : 'border-border'}`} style={{ boxShadow: 'var(--card-shadow)' }}>
+                <div
+                  onClick={() => handleSelectAsset(a.id)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault()
+                      handleSelectAsset(a.id)
+                    }
+                  }}
+                  aria-label={`Edit asset ${a.caption || a.id}`}
+                  className={`overflow-hidden rounded-lg border bg-card cursor-pointer ${selectedAssetId === a.id ? 'border-[var(--forest)] ring-2 ring-[var(--forest)]' : 'border-border'}`} style={{ boxShadow: 'var(--card-shadow)' }}
+                >
                   <AssetThumbnail asset={a} />
                   <div className="p-3">
                     <div className="truncate text-sm font-semibold text-foreground">{a.caption}</div>
@@ -387,8 +404,16 @@ function MediaPage() {
       {/* Flag dialog */}
       {flagModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={submittingFlag ? undefined : () => { setFlagModal(null); setFlagReason('') }}>
-          <div className="w-full max-w-md rounded-lg border border-border bg-card p-6" style={{ boxShadow: '0px 8px 24px rgba(0,0,0,0.12)' }} onClick={e => e.stopPropagation()}>
-            <h3 className="text-sm font-bold text-foreground">Flag Story</h3>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="flag-story-title"
+            tabIndex={-1}
+            ref={flagDialogRef}
+            onKeyDown={(e) => { if (e.key === 'Escape' && !submittingFlag) { setFlagModal(null); setFlagReason('') } }}
+            className="w-full max-w-md rounded-lg border border-border bg-card p-6 focus:outline-none" style={{ boxShadow: '0px 8px 24px rgba(0,0,0,0.12)' }} onClick={e => e.stopPropagation()}
+          >
+            <h3 id="flag-story-title" className="text-sm font-bold text-foreground">Flag Story</h3>
             <p className="mt-1 text-xs text-muted-foreground">Provide a reason for flagging this story for review.</p>
             <FormTextarea label="Reason" value={flagReason} onChange={setFlagReason} placeholder="e.g. Inappropriate content, copyright violation" />
             <div className="mt-4 flex items-center justify-end gap-2">

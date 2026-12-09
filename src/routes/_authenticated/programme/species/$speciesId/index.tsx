@@ -232,7 +232,7 @@ function BaseEditor({ detail }: { detail: SpeciesDetail }) {
       ) : null}
 
       <div className="grid gap-4 xl:grid-cols-[1.4fr_0.9fr]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <SectionCard title="Identity" description="Language-neutral taxonomy. English names are a variant.">
             <div className="grid gap-3 sm:grid-cols-2">
               <FormField label="Scientific name" description="Edits need a source before publish.">
@@ -514,7 +514,7 @@ function BaseEditor({ detail }: { detail: SpeciesDetail }) {
           </SectionCard>
         </div>
 
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           <SectionCard title="Revision state" description="A published edit stays staged until publish.">
             <dl className="grid grid-cols-[8rem_1fr] gap-x-3 gap-y-2 text-xs">
               <dt className="font-semibold text-muted-foreground">Live state</dt>
