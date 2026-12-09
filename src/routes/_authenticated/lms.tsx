@@ -99,7 +99,25 @@ function LmsPage() {
     if (selectedId === id) { setSelectedId(null); return }
     setSelectedId(id); setActiveTab('lessons'); setPanelMode('edit')
                                       const c = data?.find(c => c.id === id)
-    if (c) { setEditData({ ...c, lessons: (c.lessons ?? []).map(l => ({ ...l })), quizQuestions: (c.quizQuestions ?? []).map((q: any) => ({ id: q.id, lessonId: q.lessonId, text: q.text || q.question, options: q.options, correctIndex: q.correctIndex, hint: q.hint })) }); setSelectedLesson((c.lessons ?? [])[0]?.id ?? null) }
+    if (c) {
+      // The Go API returns null for optional string fields (imageUrl/badgeName/badgeIconUrl,
+      // and occasionally description/category), but course.schema declares them
+      // z.string().optional() (not .nullable()). Normalize null -> '' so Zod validation
+      // does not reject a server-loaded course and block editing. (Schema-level fix
+      // tracked separately — schemas are outside the route-file scope.)
+      const normalized = {
+        ...c,
+        description: c.description ?? '',
+        category: c.category ?? '',
+        imageUrl: c.imageUrl ?? '',
+        badgeName: c.badgeName ?? '',
+        badgeIconUrl: c.badgeIconUrl ?? '',
+        lessons: (c.lessons ?? []).map(l => ({ ...l })),
+        quizQuestions: (c.quizQuestions ?? []).map((q: any) => ({ id: q.id, lessonId: q.lessonId, text: q.text || q.question, options: q.options, correctIndex: q.correctIndex, hint: q.hint })),
+      }
+      setEditData(normalized)
+      setSelectedLesson((c.lessons ?? [])[0]?.id ?? null)
+    }
     setErrors({})
   }, [selectedId, data])
 
@@ -231,7 +249,6 @@ function LmsPage() {
   const selectedLessonData = editData?.lessons.find(l => l.id === selectedLesson) ?? null
 
   if (loading) return <LmsSkeleton />
-  if (!data?.length && panelMode !== 'create') return <div className="mt-8 text-center text-sm text-muted-foreground">No courses yet. Create one to get started.</div>
 
   return (
     <div>
@@ -494,6 +511,9 @@ function LmsPage() {
                   </div>
                 </div>
               </td></tr>
+            )}
+            {!data?.length && panelMode !== 'create' && (
+              <tr><td colSpan={7} className="px-5 py-12 text-center text-sm text-muted-foreground">No courses yet. Create one to get started.</td></tr>
             )}
           </tbody>
         </table>

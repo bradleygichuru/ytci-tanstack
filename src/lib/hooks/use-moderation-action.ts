@@ -17,29 +17,31 @@ export function useModerationAction() {
   const execute = useCallback((id: string | null, config: ModerationActionConfig) => {
     if (!id) return
     if (pendingIds[id]) return
+    // Capture the narrowed id: nested closures do not inherit parameter narrowing.
+    const targetId: string = id
 
-    completed.current[id] = false
-    setPendingIds(prev => ({ ...prev, [id]: true }))
+    completed.current[targetId] = false
+    setPendingIds(prev => ({ ...prev, [targetId]: true }))
     config.onOptimistic?.()
 
     function handleError(error: unknown) {
-      if (completed.current[id]) return
-      completed.current[id] = true
+      if (completed.current[targetId]) return
+      completed.current[targetId] = true
       const msg = extractErrorMessage(error)
       config.onRollback?.()
-      setRevertedCardId(id)
-      if (revertTimers.current[id]) clearTimeout(revertTimers.current[id])
-      revertTimers.current[id] = setTimeout(() => setRevertedCardId(null), 800)
+      setRevertedCardId(targetId)
+      if (revertTimers.current[targetId]) clearTimeout(revertTimers.current[targetId])
+      revertTimers.current[targetId] = setTimeout(() => setRevertedCardId(null), 800)
       toast.error(msg, {
         action: msg === 'Request timed out. Please try again.'
-          ? { label: 'Retry', onClick: () => execute(id, config) }
+          ? { label: 'Retry', onClick: () => execute(targetId, config) }
           : undefined,
         duration: 5000,
       })
     }
 
     const timeoutId = setTimeout(() => {
-      if (completed.current[id]) return
+      if (completed.current[targetId]) return
       toast.warning('Request is taking longer than expected. It may still succeed.', {
         duration: 5000,
       })
@@ -47,8 +49,8 @@ export function useModerationAction() {
 
     config.apiCall()
       .then(() => {
-        if (completed.current[id]) return
-        completed.current[id] = true
+        if (completed.current[targetId]) return
+        completed.current[targetId] = true
         clearTimeout(timeoutId)
         toast.success(config.successMsg)
       })
@@ -57,7 +59,7 @@ export function useModerationAction() {
         clearTimeout(timeoutId)
         setPendingIds(prev => {
           const n = { ...prev }
-          delete n[id]
+          delete n[targetId]
           return n
         })
       })

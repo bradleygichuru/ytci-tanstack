@@ -828,7 +828,7 @@ function DestinationsPage() {
                   </td>
                 </tr>
               )}
-              {visible.length === 0 && !panelMode && (
+              {visible.length === 0 && panelMode !== 'create' && (
                 <tr><td colSpan={6} className="px-5 py-12 text-center text-sm text-muted-foreground">No destinations match the selected filter.</td></tr>
               )}
             </tbody>

@@ -37,18 +37,31 @@ function toAuthSession(s: SessionLike) {
   return { user: { role: s.user.role ?? '' } }
 }
 
+function toDateISO(v: unknown): string | null {
+  if (v == null) return null
+  if (v instanceof Date) return v.toISOString()
+  return String(v)
+}
+
 function toUserItem(user: Record<string, unknown>, profile?: Record<string, unknown> | null): UserItem {
+  // drizzle returns camelCase keys (matching the schema property names) and Date
+  // objects for timestamp columns. This function previously read snake_case keys
+  // (created_at, consent_granted_at, …) that drizzle never returns, so every
+  // optional field fell through to a wrong default: createdAt rendered as "today",
+  // consentGrantedAt as null (consent toggle looked broken), onboardingCompleted
+  // as always true, banReason/ageRange as null. Read the camelCase keys and
+  // normalize timestamps to ISO strings.
   return {
     id: user.id as string, email: user.email as string, name: user.name as string,
     role: (user.role as string) ?? 'moderator', banned: (user.banned as boolean) ?? false,
-    banReason: (user.ban_reason as string | null) ?? null, banExpires: (user.ban_expires as string | null) ?? null,
-    emailVerified: (user.email_verified as boolean) ?? false,
-    ageRange: (profile?.age_range as string | null) ?? null, county: (profile?.county as string | null) ?? null,
+    banReason: (user.banReason as string | null) ?? null, banExpires: toDateISO(user.banExpires),
+    emailVerified: (user.emailVerified as boolean) ?? false,
+    ageRange: (profile?.ageRange as string | null) ?? null, county: (profile?.county as string | null) ?? null,
     languages: (profile?.languages as string | null) ?? null, preferences: (profile?.preferences as string | null) ?? null,
-    consentGrantedAt: (profile?.consent_granted_at as Date | null)?.toISOString() ?? null,
-    onboardingCompleted: profile ? ((profile.onboarding_completed as boolean) ?? true) : true,
-    createdAt: (user.created_at as string) ?? new Date().toISOString(),
-    createdBy: (profile?.created_by as string | null) ?? null,
+    consentGrantedAt: toDateISO(profile?.consentGrantedAt),
+    onboardingCompleted: profile ? ((profile.onboardingCompleted as boolean) ?? false) : false,
+    createdAt: toDateISO(user.createdAt) ?? new Date().toISOString(),
+    createdBy: (profile?.createdBy as string | null) ?? null,
   }
 }
 
@@ -102,7 +115,7 @@ export async function handleCreate(headers: Record<string, string>, body: Record
   const safe = (v: unknown) => (v !== undefined && v !== '' && v !== null ? String(v) : null)
   await db.insert(userProfiles).values({ userId, ageRange: safe(body.ageRange), county: safe(body.county), languages: safe(body.languages), preferences: safe(body.preferences), createdBy: performedBy })
   await db.insert(auditLogs).values({ id: `aud-${Date.now()}`, userId, action: 'user_created', details: `User created by admin. Email: ${body.email}, Role: ${body.role}`, performedBy })
-  const user: Record<string, unknown> = { id: userId, name: body.name as string, email: body.email as string, role: body.role as string, banned: false, ban_reason: null, ban_expires: null, email_verified: false, created_at: new Date().toISOString() }
+  const user: Record<string, unknown> = { id: userId, name: body.name as string, email: body.email as string, role: body.role as string, banned: false, banReason: null, banExpires: null, emailVerified: false, createdAt: new Date().toISOString() }
   return { user: toUserItem(user), tempPassword: password }
 }
 

@@ -13,9 +13,12 @@ export const campaignSchema = z.object({
   targetUrl: nullableString(),
   destinationId: nullableString(),
   audience: nullableString(),
+  // start_date is NOT NULL in the campaigns table — require it so an empty
+  // value is blocked client-side instead of 500-ing at the Go API.
+  // (Zod v4: use `message`, not the removed v3 `required_error`/`invalid_type_error`.)
   startDate: z.preprocess(
     (v) => (v === '' || v == null ? undefined : v),
-    z.coerce.date().optional()
+    z.coerce.date({ message: 'Start date is required' })
   ),
   endDate: z.preprocess(
     (v) => (v === '' || v == null ? undefined : v),
