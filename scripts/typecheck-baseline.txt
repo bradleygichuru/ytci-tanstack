@@ -11,11 +11,6 @@ scripts/db-smoke.ts TS2365 Operator '<' cannot be applied to types '{}' and 'num
 src/db/schema/business.ts TS6133 'relations' is declared but its value is never read.
 src/db/schema/business.ts TS7022 'storyComments' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
 src/db/schema/business.ts TS7024 Function implicitly has return type 'any' because it does not have a return type annotation and is referenced directly or indirectly in one of its return expressions.
-src/lib/hooks/use-moderation-action.ts TS2538 Type 'null' cannot be used as an index type.
-src/lib/hooks/use-moderation-action.ts TS2538 Type 'null' cannot be used as an index type.
-src/lib/hooks/use-moderation-action.ts TS2538 Type 'null' cannot be used as an index type.
-src/lib/hooks/use-moderation-action.ts TS2538 Type 'null' cannot be used as an index type.
-src/lib/hooks/use-moderation-action.ts TS2538 Type 'null' cannot be used as an index type.
 src/lib/schemas/campaign.schema.ts TS2769 No overload matches this call.
 src/router.tsx TS6133 'QueryClient' is declared but its value is never read.
 src/router.tsx TS6133 'ReactNode' is declared but its value is never read.
