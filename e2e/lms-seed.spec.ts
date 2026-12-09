@@ -19,7 +19,7 @@ async function loginAsAdmin(page) {
   await page.goto('/login')
   await page.waitForFunction(() => Object.keys(document).some(k => k.startsWith('__reactContainer')))
   await page.waitForTimeout(500)
-  await page.fill('input[type="email"]', 'admin@example.com')
+  await page.fill('input[type="email"]', 'superadmin@example.com')
   await page.fill('input[type="password"]', 'password')
   await page.click('button:has-text("Sign In")')
   await page.waitForURL('**/analytics', { timeout: 20000 })

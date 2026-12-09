@@ -47,6 +47,10 @@ interface SeedUser {
 }
 
 const seedUsers: SeedUser[] = [
+  // Dedicated super_admin for e2e (role-assign / suspend-user / consent ops need
+  // super_admin; the bootstrapped admin@example.com password is operator-set and
+  // unknown to the suite). Idempotent — skipped if the user already exists.
+  { email: 'superadmin@example.com', password: 'password', name: 'Super Admin', role: 'super_admin' },
   { email: 'grace@example.com', password: 'password', name: 'Grace Akinyi', role: 'administrator', profile: { displayName: 'Grace Akinyi', county: 'Mombasa', ageRange: '25-34', languages: 'English, Swahili' } },
   { email: 'moderator@example.com', password: 'password', name: 'Moderator User', role: 'moderator' },
   { email: 'editor@example.com', password: 'password', name: 'Amina Wanjiku', role: 'content_editor', profile: { displayName: 'Amina Wanjiku', county: 'Nairobi', ageRange: '25-34', languages: 'English, Swahili' } },

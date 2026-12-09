@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-const email = process.env.REPOSITORY_ADMIN_EMAIL ?? 'admin@example.com'
+const email = process.env.REPOSITORY_ADMIN_EMAIL ?? 'superadmin@example.com'
 const password = process.env.REPOSITORY_ADMIN_PASSWORD ?? 'password'
 
 async function login(page: Page) {

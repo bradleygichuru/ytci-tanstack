@@ -29,7 +29,7 @@ test.describe('E2E Authorization Tests', () => {
     }
 
     test('super_admin can access all 9 areas', async ({ page }) => {
-      await loginAs(page, 'admin@example.com')
+      await loginAs(page, 'superadmin@example.com')
       for (const area of AREAS) {
         await navigateTo(page, area)
         await expect(page).not.toHaveURL(/\/login|no-access/, { timeout: 5000 })

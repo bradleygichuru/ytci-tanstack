@@ -11,7 +11,10 @@ export async function loginAs(page: Page, email: string) {
   await page.waitForTimeout(1500)
 }
 
-const ADMIN_EMAIL = process.env.ADMIN_TEST_EMAIL ?? 'admin@example.com'
+// Default to the seeded super_admin test user (scripts/seed-test-users.ts).
+// admin@example.com is the operator-bootstrapped super-admin whose password the
+// suite does not know, so it 401s; superadmin@example.com / password is seeded.
+const ADMIN_EMAIL = process.env.ADMIN_TEST_EMAIL ?? 'superadmin@example.com'
 
 export async function loginAsAdmin(page: Page) {
   await loginAs(page, ADMIN_EMAIL)

@@ -42,7 +42,7 @@ test.describe('User Management E2E', () => {
 
   test.describe('Page access', () => {
     test('super_admin can access /users', async ({ page }) => {
-      await loginAs(page, 'admin@example.com')
+      await loginAs(page, 'superadmin@example.com')
       await page.goto('/users')
       await expect(page).not.toHaveURL(/\/login|\/no-access/, { timeout: 10000 })
       await expect(page.locator('h1')).toContainText('User Management & Security')
@@ -70,7 +70,7 @@ test.describe('User Management E2E', () => {
 
   test.describe('Super admin user management', () => {
     test.beforeEach(async ({ page }) => {
-      await loginAs(page, 'admin@example.com')
+      await loginAs(page, 'superadmin@example.com')
       await page.goto('/users')
       await expect(page.locator('h1')).toContainText('User Management & Security')
       await waitForData(page)
