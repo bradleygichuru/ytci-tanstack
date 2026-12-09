@@ -203,13 +203,13 @@ async function seedCountyProfiles() {
         target: countyProfiles.countyGid,
         set: {
           summary: sql`excluded.summary`,
-          body_md: sql`excluded.body_md`,
+          bodyMd: sql`excluded.body_md`,
           highlights: sql`excluded.highlights`,
-          tourism_notes: sql`excluded.tourism_notes`,
-          conservation_notes: sql`excluded.conservation_notes`,
+          tourismNotes: sql`excluded.tourism_notes`,
+          conservationNotes: sql`excluded.conservation_notes`,
           status: sql`excluded.status`,
-          is_demo: sql`excluded.is_demo`,
-          updated_at: new Date(),
+          isDemo: sql`excluded.is_demo`,
+          updatedAt: new Date(),
         },
       })
     count += 1
@@ -243,10 +243,10 @@ async function seedDemoEntries() {
         set: {
           title: sql`excluded.title`,
           summary: sql`excluded.summary`,
-          body_md: sql`excluded.body_md`,
+          bodyMd: sql`excluded.body_md`,
           status: sql`excluded.status`,
-          is_demo: sql`excluded.is_demo`,
-          updated_at: new Date(),
+          isDemo: sql`excluded.is_demo`,
+          updatedAt: new Date(),
         },
       })
       .returning({ id: repositoryEntries.id })
@@ -272,15 +272,15 @@ async function seedDemoEntries() {
           target: repositoryEntryMetadata.entryId,
           set: {
             publisher: sql`excluded.publisher`,
-            publication_year: sql`excluded.publication_year`,
+            publicationYear: sql`excluded.publication_year`,
             license: sql`excluded.license`,
             language: sql`excluded.language`,
-            dataset_format: sql`excluded.dataset_format`,
-            spatial_coverage: sql`excluded.spatial_coverage`,
-            rights_holder: sql`excluded.rights_holder`,
-            usage_notes: sql`excluded.usage_notes`,
+            datasetFormat: sql`excluded.dataset_format`,
+            spatialCoverage: sql`excluded.spatial_coverage`,
+            rightsHolder: sql`excluded.rights_holder`,
+            usageNotes: sql`excluded.usage_notes`,
             extra: sql`excluded.extra`,
-            updated_at: new Date(),
+            updatedAt: new Date(),
           },
         })
     }

@@ -4,6 +4,7 @@ import {
   uuid,
   text,
   timestamp,
+  date,
   boolean,
   integer,
   bigint,
@@ -153,6 +154,7 @@ export const repositoryCategories = pgTable("repository_categories", {
   uniqueIndex("repository_categories_kind_slug_idx").on(table.kind, table.slug),
   index("repository_categories_kind_sort_idx").on(table.kind, table.sortOrder),
   check("repository_categories_kind_check", sql`${table.kind} in ('competition_entry', 'innovation', 'conservation_resource', 'experience', 'publication', 'dataset', 'youth_story')`),
+]);
 
 // ── Type-specific metadata store (one row per entry, not EAV) ──
 export const repositoryEntryMetadata = pgTable("repository_entry_metadata", {
